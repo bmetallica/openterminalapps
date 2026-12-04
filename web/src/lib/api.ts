@@ -917,13 +917,17 @@ export type NewsBeitrag = {
   titel: string
   text: string
   angeheftet: boolean
+  /** Steht immer oben, rot umrandet; jeder bestätigt ihn mit „Gelesen“. */
+  wichtig: boolean
   entwurf: boolean
   autor: string
+  /** Wann dieser Mensch den wichtigen Beitrag bestätigt hat. */
+  bestaetigt_am: string | null
   erstellt_am: string
   geaendert_am: string
   veroeffentlicht_am: string | null
 }
-export type NewsIn = Pick<NewsBeitrag, 'titel' | 'text' | 'angeheftet' | 'entwurf'>
+export type NewsIn = Pick<NewsBeitrag, 'titel' | 'text' | 'angeheftet' | 'wichtig' | 'entwurf'>
 
 /** Wie weit ein laufender Start ist (GET /sessions/fortschritt). */
 export type StartStand = {
@@ -1551,8 +1555,10 @@ export const api = {
   arbeitsplaetze: () => call<Arbeitsplatz[]>('/admin/arbeitsplaetze'),
   arbeitsplatzPlatz: (id: string) => call<Platz>(`/admin/arbeitsplaetze/${id}/platz`),
   news: () => call<{ beitraege: NewsBeitrag[]; gelesen_bis: string; darf_schreiben: boolean }>('/news'),
-  newsUngelesen: () => call<{ anzahl: number }>('/news/ungelesen'),
-  newsGelesen: () => call<{ anzahl: number }>('/news/gelesen', { method: 'POST' }),
+  newsUngelesen: () => call<{ anzahl: number; wichtig: number }>('/news/ungelesen'),
+  newsGelesen: () => call<{ anzahl: number; wichtig: number }>('/news/gelesen', { method: 'POST' }),
+  newsBestaetigen: (id: string, ja: boolean) =>
+    call<{ wichtig: number }>(`/news/${id}/bestaetigt`, { method: ja ? 'POST' : 'DELETE' }),
   newsAnlegen: (b: NewsIn) => call<NewsBeitrag>('/news', { method: 'POST', body: JSON.stringify(b) }),
   newsAendern: (id: string, b: NewsIn) =>
     call<NewsBeitrag>(`/news/${id}`, { method: 'PUT', body: JSON.stringify(b) }),

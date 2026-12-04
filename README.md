@@ -346,7 +346,9 @@ ihn vollständig erklärt.
 - **Mein Konto**: das Passwort ändern und einen zweiten Faktor einrichten, als Passkey oder als
   Einmalkennwort, mit Rückfallcodes. Bei Verzeichniskonten geschieht das im Verzeichnis
   ([Kapitel 30](docs/wiki/30-mein-konto.md))
-- **News** von der Verwaltung, mit einem Punkt in der Seitenleiste für Ungelesenes.
+- **News** von der Verwaltung, mit einem Punkt in der Seitenleiste für Ungelesenes. **Wichtige**
+  Beiträge stehen rot umrandet oben, und eine Fahne „WICHTIG!!!“ bleibt, bis jeder sie mit
+  „Gelesen“ bestätigt hat.
   **Meine KI-Nutzung** zeigt die eigenen Zahlen, der Punkt **DSGVO** erklärt, was erfasst wird
 - **Das Handbuch im Programm**, auf Deutsch und Englisch und gefiltert nach Rechten. Es hat eigene
   Kapitel für Anwender: erste Schritte, Konto, Dateien, Root-Arbeitsplatz, Git und KI, Bedienung,
@@ -705,8 +707,8 @@ mit stehenden Paketen.
   auf der Anmeldemaske (auch der von Keycloak), auf dem Startbildschirm und in der PWA
   ([Kapitel 22](docs/wiki/22-marke.md))
 - **News schreiben**: Meldungen der Verwaltung an alle, in Markdown mit Zeilenumbrüchen und
-  gefiltertem HTML direkt auf der Seite geschrieben. Es gibt Entwürfe, Anheften und einen Punkt in
-  der Seitenleiste für Ungelesenes ([Kapitel 11](docs/wiki/11-betrieb.md#news-))
+  gefiltertem HTML direkt auf der Seite geschrieben. Es gibt Entwürfe, Anheften, einen Punkt in
+  der Seitenleiste für Ungelesenes und **Wichtig** mit Fahne und Lesebestätigung ([Kapitel 11](docs/wiki/11-betrieb.md#news-))
 - **Standardsprache** für alle, die nicht selbst umschalten. Sie gilt auch für die Anmeldeseite von
   Keycloak und das Handbuch
 - **Diagnose-Skripte** für die Fälle, die nach etwas anderem aussehen, als sie sind:
@@ -815,7 +817,7 @@ make test
 | `test-root-arbeitsplatz.sh` (Ergänzung) | Ein Einmal-Skript, das einem angehaltenen Root-Arbeitsplatz zugewiesen wird, läuft beim Fortsetzen als 1000 und steht mit Rückgabewert und Ausgabe unter „Läufe ansehen" |
 | `test-gemeinsame-daten.sh` | Gemeinsame Daten: zwei Root-Arbeitsplätze desselben Kontos laufen gleichzeitig, jeder mit eigenem Zuhause; Datenordner (auch verschachtelt) in beiden dieselben und im gemeinsamen Zuhause auf dem Wirt, Besitzer 1000; Einstellungen getrennt; Ordner mit `..`, versteckte und unbekannte Persistenz abgelehnt; Pakete kommen trotz abgelehntem `put_archive` in den Root-Container; ein verschwundener Container wird angehalten statt als „läuft“ stehen zu bleiben und startet mit denselben Daten neu |
 | `test-duplizieren.sh` | Duplizieren: Einstellungen, Apps samt Startbefehl, Einmal-Skript, Zuteilung je Nutzer, Gruppen und Skeleton (auch je Anwendung, Besitzer 1000) kommen mit; eigene Kennung, ausgeschaltet, Quelle bleibt unberührt; nur mit Verwaltungsrecht; ein geteiltes Image gilt als anderswo genutzt. Eigener Name: gilt nur für den Nutzer, Vorlage und Admin unberührt, zu lang abgewiesen, nicht für unsichtbare Vorlagen, leer setzt zurück, geht mit der Vorlage |
-| `test-news.sh` | News: lesen alle, schreiben nur mit `settings.manage`; Entwurf unsichtbar und nicht neu; Veröffentlichen zählt für die Seitenleiste, Öffnen setzt zurück, Korrektur zählt nicht erneut; Angeheftetes oben; Text unverändert gespeichert; Anlegen, Ändern, Löschen im Protokoll |
+| `test-news.sh` | News: lesen alle, schreiben nur mit `settings.manage`; Entwurf unsichtbar und nicht neu; Veröffentlichen zählt für die Seitenleiste, Öffnen setzt zurück, Korrektur zählt nicht erneut; Angeheftetes oben; Wichtig über allem, Fahne bis „Gelesen“, Bestätigung je Konto und nicht im Protokoll; Text unverändert gespeichert; Anlegen, Ändern, Löschen im Protokoll |
 | `test-ide-ai.sh` | IDE-AI: Modelle vom KI-Server abrufen, falsche Eingaben abgewiesen, API-Schlüssel bleibt auf dem Server, Testfrage; Pakete in der Paketquelle, nur der Agent bekommt die Datei; in jeder Vorlage mit Editor config.yaml mit Marke, Kontextfenster und Antwortlänge, Telemetrie aus, Continue in VS Code/VSCodium und JetBrains verknüpft, Firewall lässt den KI-Server durch, Frage aus dem Arbeitsplatz bekommt Antwort, eigene config.yaml bleibt; „neu einrichten“ räumt Marketplace-Kopien in JetBrains und VSCodium weg, schaltet Continue ein und legt die eigene config.yaml beiseite; ausgeschaltet ist alles wieder weg |
 | `test-opencode.sh` | opencode und Erweiterungen: Einstellungen und Vorschau, Unsinn abgewiesen; Gedächtnis koppeln (falscher Schlüssel abgewiesen), konfigurieren, Embeddings testen, Traefik-Wege; im normalen Arbeitsplatz mit Editor installiert sich opencode neben IDE-AI; im Root-Arbeitsplatz verwaltete Konfiguration, Prompt-Zusatz, Token, Paket; MCP aus dem Arbeitsplatz, der Vertrag nicht; opencode mit Fake-Modell: echte Sitzung statt gefälschter, Unteragent schreibt in die Wurzelsitzung, neue Sitzung sieht nichts, Felder `ota_*` für das Modell unsichtbar; Ansicht nur angemeldet und nur eigene Arbeitsplätze, gefälschte Kopfzeilen wirkungslos; Übernahme einer eigenen Installation, eigenes Standardmodell bleibt; Anhalten widerruft, Fortsetzen gibt neues Token, Gedächtnis ist wieder da |
 | `test-git-branchschutz.sh` | Branch-Schutz als Vorgabe in OTA-Git: beim Einschalten sofort für Repositories mit Inhalt, leere erst mit Inhalt; kein direkter Commit auf main, auch nicht als Admin; Pflicht-Freigaben wie eingestellt, mehr als 5 abgelehnt; eine entfernte Regel setzt OTA nicht neu; fremde Repositories unberührt; im Protokoll |

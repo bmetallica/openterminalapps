@@ -7,6 +7,9 @@
 #     Seite setzt ihn auf null, eine spätere Korrektur zählt nicht erneut.
 #   * Angeheftete Beiträge stehen oben; Anlegen, Ändern und Löschen landen im
 #     Protokoll.
+#   * Wichtig (2026-12-04): steht über allem, zählt für die Fahne, bis der
+#     Nutzer „Gelesen“ bestätigt; Öffnen der Seite reicht dafür nicht. Die
+#     Bestätigung ist zurücknehmbar, gilt je Konto und steht nicht im Protokoll.
 #
 # Legt eigene Beiträge an und löscht sie am Ende wieder.
 set -uo pipefail
@@ -31,9 +34,9 @@ code() { local j="$1"; shift; curl -sk -o /dev/null -w '%{http_code}' -b "$TMP/$
 jqp()  { python3 -c "import sys,json;d=json.load(sys.stdin);print($1)" 2>/dev/null; }
 login() { api "$1" -X POST "$B/api/auth/login" -d "{\"username\":\"$2\",\"password\":\"$3\"}" >/dev/null; }
 
-EINS=""; ZWEI=""
+EINS=""; ZWEI=""; DREI=""
 aufraeumen() {
-  for n in "$EINS" "$ZWEI"; do
+  for n in "$EINS" "$ZWEI" "$DREI"; do
     [ -n "$n" ] && api a -X DELETE "$B/api/news/$n" >/dev/null
   done
   rm -rf "$TMP"
@@ -89,6 +92,37 @@ echo "Reihenfolge"
 ZWEI=$(api a -X POST "$B/api/news" -d '{"titel":"Prüf-Neuer","text":"x"}' | jqp "d['id']")
 expect 1 "$(api u "$B/api/news/ungelesen" | jqp "d['anzahl']")" "Zweiter Beitrag ungelesen"
 expect "$EINS" "$(api u "$B/api/news" | jqp "d['beitraege'][0]['id']")" "Angehefteter steht oben, obwohl älter"
+
+echo
+echo "Wichtig"
+W0=$(api u "$B/api/news/ungelesen" | jqp "d['wichtig']")
+DREI=$(api a -X POST "$B/api/news" -d '{"titel":"Prüf-Wichtig","text":"Bitte lesen","wichtig":true}' | jqp "d['id']")
+[ -n "$DREI" ] && ok "Wichtiger Beitrag angelegt" || bad "Wichtiger Beitrag nicht angelegt"
+expect "$DREI" "$(api u "$B/api/news" | jqp "d['beitraege'][0]['id']")" "Wichtiger steht über dem Angehefteten"
+expect $((W0+1)) "$(api u "$B/api/news/ungelesen" | jqp "d['wichtig']")" "Zählt für die Fahne"
+api u -X POST "$B/api/news/gelesen" >/dev/null
+expect $((W0+1)) "$(api u "$B/api/news/ungelesen" | jqp "d['wichtig']")" "Öffnen der Seite bestätigt nicht"
+expect None "$(api u "$B/api/news" | jqp "next(b['bestaetigt_am'] for b in d['beitraege'] if b['id']=='$DREI')")" \
+  "Noch nicht bestätigt"
+expect "$W0" "$(api u -X POST "$B/api/news/$DREI/bestaetigt" | jqp "d['wichtig']")" "„Gelesen“ nimmt die Fahne weg"
+expect True "$(api u "$B/api/news" | jqp "next(b['bestaetigt_am'] for b in d['beitraege'] if b['id']=='$DREI') is not None")" \
+  "Bestätigung wird angezeigt"
+expect "$W0" "$(api u -X POST "$B/api/news/$DREI/bestaetigt" | jqp "d['wichtig']")" "Zweimal bestätigen schadet nicht"
+expect True "$(api a "$B/api/news" | jqp "next(b['bestaetigt_am'] for b in d['beitraege'] if b['id']=='$DREI') is None")" \
+  "Bestätigung gilt nur für das eigene Konto"
+expect $((W0+1)) "$(api u -X DELETE "$B/api/news/$DREI/bestaetigt" | jqp "d['wichtig']")" "Zurücknehmen bringt die Fahne wieder"
+expect 409 "$(code u -X POST "$B/api/news/$EINS/bestaetigt")" "Nicht wichtiger Beitrag lässt sich nicht bestätigen"
+expect 404 "$(code u -X POST "$B/api/news/00000000-0000-0000-0000-000000000000/bestaetigt")" "Unbekannter Beitrag: 404"
+expect 401 "$(curl -sk -o /dev/null -w '%{http_code}' -X POST "$B/api/news/$DREI/bestaetigt")" "Ohne Anmeldung keine Bestätigung"
+api a -X PUT "$B/api/news/$DREI" -d '{"titel":"Prüf-Wichtig","text":"x","wichtig":true,"entwurf":true}' >/dev/null
+expect "$W0" "$(api u "$B/api/news/ungelesen" | jqp "d['wichtig']")" "Als Entwurf zählt er nicht"
+expect 404 "$(code u -X POST "$B/api/news/$DREI/bestaetigt")" "… und lässt sich nicht bestätigen"
+api a -X PUT "$B/api/news/$DREI" -d '{"titel":"Prüf-Wichtig","text":"x","wichtig":false}' >/dev/null
+expect "$W0" "$(api u "$B/api/news/ungelesen" | jqp "d['wichtig']")" "Nicht mehr wichtig: keine Fahne"
+AKT=$(api a "$B/api/admin/audit?limit=50" | jqp "' '.join(e['action'] for e in d if e.get('object_id')=='$DREI')")
+grep -q bestaet <<<"$AKT" && bad "Bestätigung im Protokoll" || ok "Bestätigung steht nicht im Protokoll"
+expect 200 "$(code a -X DELETE "$B/api/news/$DREI")" "Wichtiger Beitrag gelöscht"
+DREI=""
 
 echo
 echo "Protokoll und Löschen"

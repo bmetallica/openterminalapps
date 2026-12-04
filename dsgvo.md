@@ -63,6 +63,7 @@ Art. 4 Nr. 7 ist das Unternehmen, das die Anlage betreibt.**
 | Fehlversuche, Sperre, letzte Anmeldung | `users.failed_logins`, `locked_until`, `failed_from`, `last_login_at` | |
 | Eigene Namen für Kacheln | `eigene_namen` | |
 | Gelesen-Stand der News | `news_gelesen` (ein Zeitpunkt je Konto) | |
+| Bestätigung „Gelesen“ an wichtigen News | `news_bestaetigt` (Beitrag, Konto, Zeitpunkt) | nur für die Fahne in der Seitenleiste; die Verwaltung sieht keine Liste, kein Eintrag im Protokoll; fällt mit Konto oder Beitrag weg |
 
 ### 2.2 Protokoll und Sitzungen
 

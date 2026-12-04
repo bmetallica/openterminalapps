@@ -11,9 +11,13 @@ import { getLang, t as tr, useLang } from '../lib/i18n'
    eine Positivliste (`lib/htmlFilter.ts`): gestalten ja, ausführen nein.
 
    Beim Öffnen gilt alles als gelesen; der Punkt in der Seitenleiste
-   verschwindet. Was seit dem letzten Besuch neu ist, trägt hier ein „Neu". */
+   verschwindet. Was seit dem letzten Besuch neu ist, trägt hier ein „Neu".
 
-const LEER: NewsIn = { titel: '', text: '', angeheftet: false, entwurf: false }
+   Ein **wichtiger** Beitrag steht immer oben und ist rot umrandet. Er gilt
+   erst als gelesen, wenn jemand das Kästchen „Gelesen“ setzt; bis dahin zeigt
+   die Seitenleiste die Fahne (components/WichtigFahne.tsx). */
+
+const LEER: NewsIn = { titel: '', text: '', angeheftet: false, wichtig: false, entwurf: false }
 
 function datum(iso: string): string {
   return new Date(iso).toLocaleDateString(getLang() === 'de' ? 'de-DE' : 'en-GB', {
@@ -52,6 +56,9 @@ function Editor({ start, onSave, onCancel, busy }: {
           onChange={(e) => setB({ ...b, text: e.target.value })} />
       )}
       <div className="news__schalter">
+        <Toggle on={b.wichtig} name={tr('Wichtig')}
+          note={tr('Steht immer oben, rot umrandet. Jeder bestätigt ihn mit „Gelesen“, bis dahin zeigt die Seitenleiste eine Fahne.')}
+          onChange={(v) => setB({ ...b, wichtig: v })} />
         <Toggle on={b.angeheftet} name={tr('Oben anheften')}
           note={tr('Steht über allen anderen, bis du es wieder abschaltest.')}
           onChange={(v) => setB({ ...b, angeheftet: v })} />
@@ -69,9 +76,11 @@ function Editor({ start, onSave, onCancel, busy }: {
   )
 }
 
-export function News({ onToast, onGelesen }: {
+export function News({ onToast, onGelesen, onWichtig }: {
   onToast: (m: string, tone?: 'ok' | 'bad') => void
   onGelesen: () => void
+  /** Wie viele wichtige Beiträge noch unbestätigt sind — für die Fahne. */
+  onWichtig: (n: number) => void
 }) {
   useLang()
   const [daten, setDaten] = useState<{ beitraege: NewsBeitrag[]; gelesen_bis: string; darf_schreiben: boolean } | null>(null)
@@ -92,7 +101,8 @@ export function News({ onToast, onGelesen }: {
   useEffect(() => {
     // Erst laden, dann als gelesen markieren: So weiss die Liste noch, was
     // seit dem letzten Besuch neu war.
-    void laden().then(() => api.newsGelesen().then(onGelesen).catch(() => undefined))
+    void laden().then(() => api.newsGelesen()
+      .then((x) => { onGelesen(); onWichtig(x.wichtig) }).catch(() => undefined))
   }, [])
 
   async function speichern(b: NewsIn) {
@@ -107,6 +117,20 @@ export function News({ onToast, onGelesen }: {
       onToast(err instanceof ApiError ? err.message : tr('Speichern fehlgeschlagen'), 'bad')
     } finally {
       setBusy(false)
+    }
+  }
+
+  async function bestaetigen(id: string, ja: boolean) {
+    try {
+      const x = await api.newsBestaetigen(id, ja)
+      onWichtig(x.wichtig)
+      setDaten((d) => d && {
+        ...d,
+        beitraege: d.beitraege.map((b) => b.id === id
+          ? { ...b, bestaetigt_am: ja ? new Date().toISOString() : null } : b),
+      })
+    } catch (err) {
+      onToast(err instanceof ApiError ? err.message : tr('Speichern fehlgeschlagen'), 'bad')
     }
   }
 
@@ -175,13 +199,15 @@ export function News({ onToast, onGelesen }: {
         const neu = !b.entwurf && b.veroeffentlicht_am !== null
           && new Date(b.veroeffentlicht_am).getTime() > gelesenBis
         return (
-          <article key={b.id} className={`panel news__beitrag${b.angeheftet ? ' is-pinned' : ''}`}>
+          <article key={b.id}
+            className={`panel news__beitrag${b.angeheftet ? ' is-pinned' : ''}${b.wichtig ? ' is-wichtig' : ''}`}>
             <header className="news__kopf">
               <div>
                 <h2 className="news__titel">
                   {b.titel}
+                  {b.wichtig && <span className="news__marke news__marke--wichtig">{tr('Wichtig')}</span>}
                   {neu && <span className="news__marke news__marke--neu">{tr('Neu')}</span>}
-                  {b.angeheftet && <span className="news__marke">{tr('Angeheftet')}</span>}
+                  {b.angeheftet && !b.wichtig && <span className="news__marke">{tr('Angeheftet')}</span>}
                   {b.entwurf && <span className="news__marke news__marke--entwurf">{tr('Entwurf')}</span>}
                 </h2>
                 <p className="news__meta">
@@ -213,6 +239,18 @@ export function News({ onToast, onGelesen }: {
               )}
             </header>
             <div className="md" dangerouslySetInnerHTML={{ __html: renderMarkdown(b.text, { umbrueche: true, html: true }) }} />
+            {b.wichtig && !b.entwurf && (
+              <label className={`news__bestaetigen${b.bestaetigt_am ? ' is-on' : ''}`}>
+                <input type="checkbox" checked={!!b.bestaetigt_am}
+                  onChange={(e) => void bestaetigen(b.id, e.target.checked)} />
+                <span>{tr('Gelesen')}</span>
+                <span className="news__bestaetigen-hinweis">
+                  {b.bestaetigt_am
+                    ? tr('bestätigt am {d}', { d: datum(b.bestaetigt_am) })
+                    : tr('Bitte lesen und bestätigen — dann verschwindet die Fahne in der Seitenleiste.')}
+                </span>
+              </label>
+            )}
           </article>
         )
       })}

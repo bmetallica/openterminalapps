@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Dashboard } from './screens/Dashboard'
 import { Login } from './screens/Login'
 import { Monitor } from './screens/Monitor'
@@ -7,6 +7,7 @@ import { WebApps } from './screens/WebApps'
 import { Workspaces } from './screens/Workspaces'
 import { Help } from './screens/Help'
 import { News } from './screens/News'
+import { WichtigFahne } from './components/WichtigFahne'
 import { Dsgvo } from './screens/Dsgvo'
 import { MeineKiNutzung } from './screens/KiNutzung'
 import { Netz } from './screens/Netz'
@@ -103,6 +104,8 @@ export default function App() {
   const [host, setHost] = useState<Host | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
   const [newsNeu, setNewsNeu] = useState(0)
+  const [newsWichtig, setNewsWichtig] = useState(0)
+  const newsKnopf = useRef<HTMLButtonElement>(null)
   const [dsgvo, setDsgvo] = useState(false)
   const [kiStatistik, setKiStatistik] = useState(false)
   const [gedaechtnis, setGedaechtnis] = useState<ErweiterungAnsicht | null>(null)
@@ -162,7 +165,7 @@ export default function App() {
   useEffect(() => {
     if (!me) return
     const load = () => {
-      api.newsUngelesen().then((x) => setNewsNeu(x.anzahl)).catch(() => {})
+      api.newsUngelesen().then((x) => { setNewsNeu(x.anzahl); setNewsWichtig(x.wichtig) }).catch(() => {})
       api.dsgvo().then((x) => { setDsgvo(x.sichtbar); setKiStatistik(x.aktiv) }).catch(() => {})
     }
     load()
@@ -320,6 +323,7 @@ export default function App() {
 
         {visible.map((n) => (
           <button key={n.id} className={`rail__btn${current === n.id ? ' is-on' : ''}`}
+            ref={n.id === 'news' ? newsKnopf : undefined}
             onClick={() => setView(n.id)} aria-current={current === n.id ? 'page' : undefined}>
             <span className="rail__glyph" aria-hidden="true">{n.glyph}</span>
             <span className="rail__cap">{t(n.cap)}</span>
@@ -330,6 +334,13 @@ export default function App() {
             )}
           </button>
         ))}
+
+        {/* Wichtige News, noch nicht bestätigt. Auf der News-Seite selbst
+            nicht: Dort steht der Beitrag rot umrandet mit dem Kästchen, und
+            die Fahne läge über dem Text. */}
+        {newsWichtig > 0 && current !== 'news' && visible.some((n) => n.id === 'news') && (
+          <WichtigFahne anker={newsKnopf} anzahl={newsWichtig} onClick={() => setView('news')} />
+        )}
 
         <div className="rail__spacer" />
 
@@ -390,7 +401,7 @@ export default function App() {
           <Dashboard me={me} onOpen={openSession} onToast={toast}
             onSoftware={() => setView('software')} />
         )}
-        {current === 'news' && <News onToast={toast} onGelesen={() => setNewsNeu(0)} />}
+        {current === 'news' && <News onToast={toast} onGelesen={() => setNewsNeu(0)} onWichtig={setNewsWichtig} />}
         {current === 'workspaces' && <Workspaces onToast={toast} />}
         {current === 'webapps' && <WebApps onToast={toast}
           zuEinstellungen={visible.some((n) => n.id === 'settings') ? zuDenZielen : undefined} />}

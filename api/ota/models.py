@@ -1070,6 +1070,9 @@ class NewsBeitrag(Base):
     titel: Mapped[str] = mapped_column(String(200))
     text: Mapped[str] = mapped_column(Text, default="")
     angeheftet: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    # Wichtig: steht immer oben, rot umrandet, und jeder bestätigt ihn einzeln
+    # mit „Gelesen“ (NewsBestaetigt). Bis dahin zeigt die Seitenleiste eine Fahne.
+    wichtig: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
     entwurf: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
     autor: Mapped[str] = mapped_column(String(128), default="")
     erstellt_am: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -1083,6 +1086,22 @@ class NewsGelesen(Base):
     dem zweiten Rechner verschwindet."""
 
     __tablename__ = "news_gelesen"
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    am: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class NewsBestaetigt(Base):
+    """Wer einen wichtigen Beitrag mit „Gelesen“ bestätigt hat — nur, damit
+    die Fahne in der Seitenleiste verschwindet. Keine Auswertung, keine Liste
+    für die Verwaltung (das wäre eine Verhaltenskontrolle). Fällt mit dem
+    Konto und mit dem Beitrag weg."""
+
+    __tablename__ = "news_bestaetigt"
+    news_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("news.id", ondelete="CASCADE"), primary_key=True
+    )
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
     )

@@ -40,8 +40,8 @@ from sqlalchemy.orm import Session as DbSession
 from . import agent_client, git, keycloak
 from .models import (
     AuditLog, Backup, EigenerName, GitKonto, KiAnfrage, KiStunde, NetForward, NetLease,
-    NewsGelesen, OnceScriptRun, Session as SessionModel, SoftwareFund, Template,
-    TerminalEintrag, User,
+    NewsBeitrag, NewsBestaetigt, NewsGelesen, OnceScriptRun, Session as SessionModel,
+    SoftwareFund, Template, TerminalEintrag, User,
 )
 
 log = logging.getLogger("ota.auskunft")
@@ -151,6 +151,12 @@ def erstellen(db: DbSession, user: User, von: User) -> tuple[bytes, dict[str, in
         for e in db.scalars(select(EigenerName).where(EigenerName.user_id == user.id)).all()]
     gelesen = db.get(NewsGelesen, user.id)
     konto["news_gelesen_bis"] = _wert(gelesen.am) if gelesen else None
+    konto["news_wichtig_bestaetigt"] = [
+        {"beitrag": titel, "am": _wert(am)}
+        for titel, am in db.execute(
+            select(NewsBeitrag.titel, NewsBestaetigt.am)
+            .join(NewsBeitrag, NewsBeitrag.id == NewsBestaetigt.news_id)
+            .where(NewsBestaetigt.user_id == user.id).order_by(NewsBestaetigt.am)).all()]
     konto["feste_netzadressen"] = [
         {"vorlage": vorlagen.get(n.template_id, str(n.template_id)), "netz": f"10.99.{n.idx}.0/24",
          "seit": _wert(n.created_at)}

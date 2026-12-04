@@ -233,14 +233,32 @@ für alle in der Seitenleiste, gleich unter Start.
      `<br>`, Tabellen, `<details>` und Ähnliches. Markdown darin geht weiter, wenn die Tags auf
      eigenen Zeilen stehen. Bilder nur von OTA selbst oder als `data:`-Adresse, fremde blockiert
      der Browser.
-2. **Oben anheften** hält einen Beitrag über allen anderen, etwa eine laufende Wartung.
-3. **Entwurf** speichert, ohne dass Nutzer etwas sehen.
-4. **Veröffentlichen.**
+2. **Wichtig** für Meldungen, die jeder lesen muss (siehe unten).
+3. **Oben anheften** hält einen Beitrag über allen anderen, etwa eine laufende Wartung.
+4. **Entwurf** speichert, ohne dass Nutzer etwas sehen.
+5. **Veröffentlichen.**
 
 **Der Punkt in der Seitenleiste** zeigt jedem, wie viele Beiträge seit seinem letzten Besuch der
 News-Seite veröffentlicht wurden. Wer die Seite öffnet, hat alles gelesen. Wer sie nie geöffnet
 hat, sieht die Beiträge der letzten 30 Tage als neu. Der Stand liegt in der Datenbank, nicht im
 Browser, und gilt deshalb an jedem Rechner. Die Seitenleiste fragt alle fünf Minuten nach.
+
+**Wichtige Beiträge** stehen immer ganz oben, noch über den angehefteten, und sind rot umrandet.
+Unter dem Text steht ein Kästchen **Gelesen**. Solange jemand es nicht gesetzt hat, zeigt die
+Seitenleiste neben **News** zusätzlich zum Punkt eine rote Fahne **WICHTIG!!!**, deren Spitze auf
+den Eintrag zeigt. Ein Klick auf die Fahne öffnet die News. Wichtig dabei:
+
+- **Das Öffnen der Seite reicht nicht.** Erst das Kästchen nimmt die Fahne weg. Wer es wieder
+  abwählt, bekommt die Fahne zurück.
+- **Auf der News-Seite selbst** steht keine Fahne, dort ist der rot umrandete Beitrag mit dem
+  Kästchen zu sehen.
+- **Auch neue Konten** sehen alle wichtigen Beiträge als unbestätigt. Was nicht mehr wichtig ist,
+  schaltet die Verwaltung beim Bearbeiten wieder auf nicht wichtig; dann verschwindet die Fahne bei
+  allen.
+- **Wer bestätigt hat, sieht nur der Mensch selbst.** Die Verwaltung bekommt keine Liste, und die
+  Bestätigung steht nicht im Protokoll: Eine Übersicht, wer wann was gelesen hat, wäre eine
+  Verhaltenskontrolle. Gespeichert werden Beitrag, Konto und Zeitpunkt, nur für die Fahne. Das fällt
+  weg, wenn der Beitrag oder das Konto gelöscht wird. Die Auskunft nach Art. 15 enthält es.
 
 **Korrigieren zählt nicht erneut:** Das Veröffentlichungsdatum setzt das erste Veröffentlichen. Wer
 einen Tippfehler behebt, schickt niemandem den Punkt noch einmal. Die Änderung steht unter dem Datum
@@ -250,7 +268,8 @@ einen Tippfehler behebt, schickt niemandem den Punkt noch einmal. Die Änderung 
 Gestalten darf es, ausführen nicht: Skripte, `on…`-Attribute, `javascript:`-Verweise, Formulare,
 Frames und `position` in `style` fallen weg. Anlegen, Ändern und Löschen stehen im Protokoll (Betrieb → Protokoll).
 
-API: `GET /api/news`, `GET /api/news/ungelesen`, `POST /api/news/gelesen` für alle;
+API: `GET /api/news`, `GET /api/news/ungelesen` (Punkt und Fahne), `POST /api/news/gelesen`,
+`POST` und `DELETE /api/news/{id}/bestaetigt` (Kästchen „Gelesen“) für alle;
 `POST /api/news`, `PUT` und `DELETE /api/news/{id}` mit `settings.manage`.
 
 ## Sprache ✅

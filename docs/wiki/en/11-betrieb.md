@@ -228,14 +228,32 @@ Whoever has `settings.manage` may **write**. On the News page:
      `<br>`, tables, `<details>` and the like. Markdown inside keeps working when the tags are on
      lines of their own. Images only from OTA itself or as a `data:` address; the browser blocks
      others.
-2. **Pin to top** keeps a post above all others, for example an ongoing maintenance.
-3. **Draft** saves without users seeing anything.
-4. **Publish.**
+2. **Important** for announcements everyone must read (see below).
+3. **Pin to top** keeps a post above all others, for example an ongoing maintenance.
+4. **Draft** saves without users seeing anything.
+5. **Publish.**
 
 **The badge in the sidebar** shows everyone how many posts were published since their last visit to
 the News page. Opening the page marks everything as read. Whoever has never opened it sees the posts
 of the last 30 days as new. The state is kept in the database, not in the browser, and therefore
 applies on every computer. The sidebar checks every five minutes.
+
+**Important posts** are always at the very top, even above pinned ones, and have a red border.
+Below the text there is a **Read** checkbox. As long as someone has not ticked it, the sidebar shows
+a red **IMPORTANT!!!** flag next to **News** in addition to the badge, with its tip pointing at the
+entry. Clicking the flag opens the news. Note:
+
+- **Opening the page is not enough.** Only the checkbox removes the flag. Unticking it brings the
+  flag back.
+- **On the News page itself** there is no flag; the post with the red border and the checkbox is
+  shown there.
+- **New accounts too** see all important posts as unconfirmed. When a post is no longer important,
+  administration switches it back to not important when editing; then the flag disappears for
+  everyone.
+- **Only the person themselves sees what they have confirmed.** Administration gets no list, and
+  the confirmation is not logged: an overview of who read what and when would be monitoring of
+  behaviour. Post, account and time are stored, only for the flag. This is removed when the post or
+  the account is deleted. The access report under Art. 15 includes it.
 
 **Corrections do not count again:** the publication date is set by the first publishing. Fixing a
 typo does not send anyone the badge again. The change is shown under the date ("changed on …").
@@ -244,7 +262,8 @@ typo does not send anyone the badge again. The change is shown under the date ("
 style, not execute: scripts, `on…` attributes, `javascript:` links, forms, frames and `position` in
 `style` are dropped. Creating, changing and deleting are logged (Operations → Log).
 
-API: `GET /api/news`, `GET /api/news/ungelesen`, `POST /api/news/gelesen` for everyone;
+API: `GET /api/news`, `GET /api/news/ungelesen` (badge and flag), `POST /api/news/gelesen`,
+`POST` and `DELETE /api/news/{id}/bestaetigt` ("Read" checkbox) for everyone;
 `POST /api/news`, `PUT` and `DELETE /api/news/{id}` with `settings.manage`.
 
 ## Language ✅

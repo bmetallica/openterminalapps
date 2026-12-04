@@ -339,7 +339,9 @@ explains it in full.
 - **My account**: change the password and set up a second factor, as a passkey or as a one-time
   password, with recovery codes. For directory accounts this happens in the directory
   ([chapter 30](docs/wiki/en/30-mein-konto.md))
-- **News** from administration, with a dot in the sidebar for unread posts. **My AI usage** shows
+- **News** from administration, with a dot in the sidebar for unread posts. **Important** posts
+  sit on top with a red border, and an "IMPORTANT!!!" flag stays until each person confirms them
+  as read. **My AI usage** shows
   your own figures, and the **GDPR** item explains what is recorded
 - **The manual inside the program**, in German and English and filtered by permissions. It has its
   own chapters for users: first steps, account, files, root workspace, Git and AI, operation, help
@@ -692,8 +694,8 @@ with packets standing still.
   the sign-in page (Keycloak's too), on the start screen and in the PWA
   ([chapter 22](docs/wiki/en/22-marke.md))
 - **Writing news**: posts from administration to everyone, written directly on the page in
-  Markdown with line breaks and filtered HTML. There are drafts, pinning and a dot in the sidebar
-  for unread posts ([chapter 11](docs/wiki/en/11-betrieb.md#news-))
+  Markdown with line breaks and filtered HTML. There are drafts, pinning, a dot in the sidebar
+  for unread posts and **Important** with a flag and read confirmation ([chapter 11](docs/wiki/en/11-betrieb.md#news-))
 - **Default language** for everyone who does not switch themselves. It also applies to Keycloak's
   sign-in page and the manual
 - **Diagnostic scripts** for the cases that look like something other than what they are:
@@ -801,7 +803,7 @@ make test
 | `test-root-arbeitsplatz.sh` (addition) | A run-once script assigned to a paused root workspace runs on resume as 1000 and shows up with exit code and output under "Show runs" |
 | `test-gemeinsame-daten.sh` | Shared data: two root workspaces of the same account run at once, each with its own home; data folders (nested too) are the same in both and in the shared home on the host, owner 1000; settings kept apart; folders with `..`, hidden ones and an unknown persistence are refused; packages reach the root container despite a refused `put_archive`; a vanished container is paused instead of staying "running" and restarts with the same data |
 | `test-duplizieren.sh` | Duplicating: settings, apps with their start command, run-once script, per-user allocation, groups and skeleton (also per application, owner 1000) are copied; own slug, disabled, source untouched; only with management rights; a shared image counts as used elsewhere. Own name: applies to that user only, template and admin untouched, too long refused, not for invisible templates, empty resets, goes with the template |
-| `test-news.sh` | News: everyone reads, writing only with `settings.manage`; draft invisible and not new; publishing counts for the sidebar, opening resets, a correction does not count again; pinned on top; text stored unchanged; create, change, delete in the log |
+| `test-news.sh` | News: everyone reads, writing only with `settings.manage`; draft invisible and not new; publishing counts for the sidebar, opening resets, a correction does not count again; pinned on top; important above everything, flag until "Read", confirmation per account and not logged; text stored unchanged; create, change, delete in the log |
 | `test-ide-ai.sh` | IDE-AI: fetch models from the AI server, wrong input refused, API key stays on the server, test question; packages in the package source, only the agent gets the file; in every template with an editor config.yaml with mark, context window and response length, telemetry off, Continue linked in VS Code/VSCodium and JetBrains, firewall lets the AI server through, a question from the workspace gets an answer, own config.yaml stays; "set up again" removes Marketplace copies in JetBrains and VSCodium, switches Continue on and puts the own config.yaml aside; turned off, everything is gone again |
 | `test-opencode.sh` | opencode and extensions: settings and preview, nonsense refused; pair the memory (wrong key refused), configure, test embeddings, Traefik routes; in a standard workspace with an editor opencode installs alongside IDE-AI; in a root workspace managed configuration, prompt addition, token, package; MCP from the workspace, the contract not; opencode with a fake model: real session instead of the forged one, a subagent writes into the root session, a new session sees nothing, fields `ota_*` invisible to the model; view only signed in and only own workspaces, forged headers have no effect; takeover of an own installation, own default model stays; stopping revokes, resuming issues a new token, the memory is back |
 | `test-git-branchschutz.sh` | Branch protection by default in OTA Git: set immediately on switching on for repositories with content, empty ones only once they have content; no direct commit to main, not even as admin; required approvals as set, more than 5 refused; a removed rule is not set again; other repositories untouched; in the audit log |
