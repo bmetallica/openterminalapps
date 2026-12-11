@@ -103,6 +103,24 @@ sudo scripts/daten-umziehen.sh --aufraeumen
 Fragt bei jeder alten Kopie, ob sie weg soll: alte Volumes, alte Verzeichnisse und die alten Daten
 umgezogener Root-Arbeitsplätze (`….vor-umzug`). Erst danach ist der Platz auf der alten Platte frei.
 
+## Docker selbst umziehen (containerd, data-root)
+
+Nicht Teil der Skripte, aber nah dran: Wer `/var/lib/containerd` oder das Datenverzeichnis von
+Docker (`data-root` in `/etc/docker/daemon.json`) auf eine andere Platte legt, muss **vorher
+Docker und containerd anhalten**:
+
+```bash
+systemctl stop docker docker.socket containerd
+rsync -aHAXS --numeric-ids /var/lib/containerd/ /neues/ziel/containerd/
+# … Verweis oder data-root umstellen …
+systemctl start containerd docker
+```
+
+Kopiert man im laufenden Betrieb, passt die Buchführung von containerd (`meta.db`) nicht mehr zu
+den Schichten. Das fällt erst beim nächsten Neustart auf: Kein Container startet mehr, und Root-
+Arbeitsplätze verlieren, was darin installiert war ([Kapitel 12](12-fehlersuche.md#nach-einem-neustart-startet-kein-container-rwlayer--unexpectedly-nil)).
+`docker.socket` gehört dazu, sonst weckt der nächste Aufruf von `docker` den Dienst sofort wieder.
+
 ## Die Nutzerdaten (`/srv/ota`) auf die große Platte
 
 Zuhause, Laufwerke, Ablage, Sicherungen und Laufzeitdaten liegen alle unter `/srv/ota`. Liegt das

@@ -702,7 +702,9 @@ mit stehenden Paketen.
   Laufende Root-Arbeitsplätze werden nie angehalten, sondern beim nächsten Fortsetzen umgeschaltet.
   Liegt `/srv/ota` mit den Nutzerdaten auf der Systemplatte, zieht `scripts/srv-umziehen.sh` es als
   Ganzes auf die große Platte, der Pfad bleibt per Bind-Mount derselbe
-  ([Kapitel 40](docs/wiki/40-datenorte.md))
+  ([Kapitel 40](docs/wiki/40-datenorte.md)). Haben Docker und containerd ihre Container verloren,
+  baut OTA sie neu auf; `scripts/platz-zurueckspielen.sh` holt die alte Schicht eines
+  Root-Arbeitsplatzes aus einer Kopie zurück ([Kapitel 12](docs/wiki/12-fehlersuche.md))
 - **Die eigene Marke**: Name der Anlage, Akzentfarbe und Zeichen. Sie erscheinen im Browserreiter,
   auf der Anmeldemaske (auch der von Keycloak), auf dem Startbildschirm und in der PWA
   ([Kapitel 22](docs/wiki/22-marke.md))

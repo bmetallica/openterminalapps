@@ -982,6 +982,59 @@ be started under Operations — the limit does not apply there.
 **`apt install sysbox-ce` asks for `docker rm $(docker ps -a -q) -f`.** Do not run it — that deletes
 every container on the host. `scripts/sysbox-einrichten.sh` sets up Sysbox without a restart.
 
+## After a restart no container starts: "RWLayer … unexpectedly nil"
+
+**Symptom.** After a host restart no OTA container runs. `docker ps -a` shows them all as
+`Exited (255)`, `docker start` fails, Docker's journal reports `RWLayer of container … is
+unexpectedly nil` for many containers, `make update` fails with `failed to rename …
+snapshots/…: file exists` or `parent snapshot … does not exist`.
+
+**Cause.** Docker with the containerd image store (`docker info`: `driver-type:
+io.containerd.snapshotter.v1`) keeps the record of its layers in containerd (`meta.db`). If the
+containerd data (`/var/lib/containerd`) or Docker's data root was moved or copied **while running**,
+that record no longer matches the layers on disk. This only shows at the next restart. So before
+moving these directories always run **`systemctl stop docker docker.socket containerd`**
+([chapter 40](40-datenorte.md)).
+
+**What is lost and what is not.** Data in volumes and bind mounts stays: database, Git, memory,
+registry, homes, the Docker data of root workspaces. Lost are the containers themselves — and with
+them, for **root workspaces**, everything someone changed outside home and Docker (installed
+packages, `/etc`, `/opt`). That lives in the container's writable layer. If a copy of the old
+containerd data still exists (old disk, VM backup), it can be restored, see below.
+
+**Recovery.**
+
+1. Save what still works: copy the data locations from chapter 40 with containers stopped,
+   `docker inspect $(docker ps -aq) > container.json` for the settings of foreign containers.
+2. Reset containerd — delete nothing, only move aside:
+   ```bash
+   systemctl stop docker docker.socket containerd
+   mv /var/lib/containerd /var/lib/containerd.broken             # or the symlink's target
+   mv <data-root>/containers <data-root>/containers.broken
+   mv <data-root>/buildkit   <data-root>/buildkit.broken
+   mkdir -m 711 /var/lib/containerd
+   systemctl start containerd docker
+   docker volume ls                                              # all volumes still there
+   ```
+3. `sudo make update`, then `sudo scripts/build-desktop-image.sh --pruefen` and
+   `sudo make root-image`. Foreign containers with `docker compose up -d` in their compose folders.
+4. The API recreates OTA-Git by itself within a minute (since 2026-12-11; before that, switch Git
+   off and on again in the administration).
+5. Root workspaces: the workspace stays in OTA, only its container is missing. The next start
+   rebuilds it with the same ID. To bring back the old layer:
+   - Find the old layer. Docker creates two snapshots per container right after each other: first
+     `…-init` (contains `.dockerenv`), then the writable layer. Without `meta.db` the time helps:
+     the directory `snapshots/<n>` is created in the minute that `docker ps -a` showed as "Created"
+     for the old container (`stat -c %W`).
+   - Copy the layer: `rsync -aHAXS --numeric-ids <old>/snapshots/<n>/fs/ <rescue>/<name>/`.
+   - Start the workspace in OTA (rebuilds it), stop it, then
+     ```bash
+     sudo scripts/platz-zurueckspielen.sh ota-s-… <rescue>/ota-s-… --bild <old image> --probe
+     sudo scripts/platz-zurueckspielen.sh ota-s-… <rescue>/ota-s-… --bild <old image>
+     ```
+     and resume it in OTA. The script replaces the new layer with the rescued one. The image must be
+     the same as before: the layer only holds the differences to it.
+
 ## Useful commands
 
 ```bash

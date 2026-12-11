@@ -102,6 +102,24 @@ sudo scripts/daten-umziehen.sh --aufraeumen
 Asks for every old copy whether it should go: old volumes, old directories and the old data of
 moved root workspaces (`….vor-umzug`). Only then is the space on the old disk free.
 
+## Moving Docker itself (containerd, data-root)
+
+Not part of the scripts, but close: whoever puts `/var/lib/containerd` or Docker's data directory
+(`data-root` in `/etc/docker/daemon.json`) on another disk must **stop Docker and containerd
+first**:
+
+```bash
+systemctl stop docker docker.socket containerd
+rsync -aHAXS --numeric-ids /var/lib/containerd/ /new/target/containerd/
+# … switch the symlink or data-root …
+systemctl start containerd docker
+```
+
+Copying while running leaves containerd's record (`meta.db`) out of step with the layers. This only
+shows at the next restart: no container starts any more, and root workspaces lose what was installed
+in them ([chapter 12](12-fehlersuche.md#after-a-restart-no-container-starts-rwlayer--unexpectedly-nil)).
+`docker.socket` belongs in the list, otherwise the next `docker` call wakes the service right up.
+
 ## User data (`/srv/ota`) on the big disk
 
 Homes, drives, shared storage, backups and runtime data all live under `/srv/ota`. If that is on

@@ -323,11 +323,16 @@ def _git_takt() -> None:
         except HTTPException as exc:
             log.warning("OTA-Git: Agent nicht erreichbar: %s", exc.detail)
             stand = {}
-        if stand.get("veraltet"):
+        if stand.get("veraltet") or stand.get("container") == "fehlt":
             # Neue Forgejo-Fassung nach einem Update: Container ersetzen,
-            # die Daten bleiben im Volume.
-            log.info("OTA-Git: Container läuft auf %s, neu angelegt mit der aktuellen Fassung",
-                     stand.get("bild"))
+            # die Daten bleiben im Volume. Ebenso, wenn der Container ganz
+            # fehlt — etwa nachdem Docker seine Container verloren hat und
+            # OTA neu aufgesetzt wurde (Handbuch Kapitel 12).
+            if stand.get("container") == "fehlt":
+                log.info("OTA-Git: Container fehlt, neu angelegt")
+            else:
+                log.info("OTA-Git: Container läuft auf %s, neu angelegt mit der aktuellen Fassung",
+                         stand.get("bild"))
             try:
                 git.einschalten(db)
             except (git.GitFehler, HTTPException) as exc:

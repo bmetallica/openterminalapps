@@ -1007,6 +1007,60 @@ der Arbeitsplatz unter Betrieb trotzdem starten — dort gilt die Grenze nicht.
 **`apt install sysbox-ce` verlangt `docker rm $(docker ps -a -q) -f`.** Nicht ausführen — das löscht
 jeden Container des Wirts. `scripts/sysbox-einrichten.sh` richtet Sysbox ohne Neustart ein.
 
+## Nach einem Neustart startet kein Container: „RWLayer … unexpectedly nil"
+
+**Symptom.** Nach einem Neustart des Hosts läuft kein Container von OTA. `docker ps -a` zeigt alle
+als `Exited (255)`, `docker start` scheitert, das Journal von Docker meldet für viele Container
+`RWLayer of container … is unexpectedly nil`, `make update` scheitert mit
+`failed to rename … snapshots/…: file exists` oder `parent snapshot … does not exist`.
+
+**Ursache.** Docker mit dem Speicher von containerd (`docker info`: `driver-type:
+io.containerd.snapshotter.v1`) führt Buch über seine Schichten in containerd (`meta.db`). Wurden die
+Daten von containerd (`/var/lib/containerd`) oder das Datenverzeichnis von Docker **im laufenden
+Betrieb** verschoben oder kopiert, passt diese Buchführung nicht mehr zu den Schichten auf der
+Platte. Das fällt erst beim nächsten Neustart auf. Deshalb vor jedem Umzug dieser Verzeichnisse
+**`systemctl stop docker docker.socket containerd`** ([Kapitel 40](40-datenorte.md)).
+
+**Was verloren ist und was nicht.** Daten in Volumes und Bind-Mounts bleiben: Datenbank, Git,
+Gedächtnis, Registry, Zuhause, die Docker-Daten der Root-Arbeitsplätze. Verloren sind die Container
+selbst — und damit bei **Root-Arbeitsplätzen** alles, was jemand außerhalb von Zuhause und Docker
+geändert hat (installierte Pakete, `/etc`, `/opt`). Das liegt in der beschreibbaren Schicht des
+Containers. Gibt es noch eine Kopie der alten containerd-Daten (alte Platte, Sicherung der VM),
+lässt sie sich zurückspielen, siehe unten.
+
+**Wiederherstellen.**
+
+1. Was noch geht, sichern: die Datenorte aus Kapitel 40 bei angehaltenen Containern kopieren,
+   `docker inspect $(docker ps -aq) > container.json` für die Angaben fremder Container.
+2. containerd frisch aufsetzen — nichts löschen, nur beiseitelegen:
+   ```bash
+   systemctl stop docker docker.socket containerd
+   mv /var/lib/containerd /var/lib/containerd.kaputt            # bzw. das Ziel des Verweises
+   mv <data-root>/containers <data-root>/containers.kaputt
+   mv <data-root>/buildkit   <data-root>/buildkit.kaputt
+   mkdir -m 711 /var/lib/containerd
+   systemctl start containerd docker
+   docker volume ls                                              # alle Volumes noch da
+   ```
+3. `sudo make update`, danach `sudo scripts/build-desktop-image.sh --pruefen` und
+   `sudo make root-image`. Fremde Container in ihren Compose-Ordnern mit `docker compose up -d`.
+4. OTA-Git legt die API binnen einer Minute selbst wieder an (seit 2026-12-11; vorher in der
+   Verwaltung Git aus- und wieder einschalten).
+5. Root-Arbeitsplätze: Der Platz bleibt in OTA, nur sein Container fehlt. Der nächste Start baut ihn
+   mit derselben Kennung neu auf. Um die alte Schicht zurückzuholen:
+   - Die alte Schicht finden. Docker legt je Container zwei Snapshots direkt hintereinander an:
+     erst `…-init` (enthält `.dockerenv`), dann die beschreibbare Schicht. Ohne `meta.db` hilft der
+     Zeitpunkt: Das Verzeichnis `snapshots/<n>` entsteht zur Minute, die `docker ps -a` als
+     „Created“ des alten Containers zeigte (`stat -c %W`).
+   - Die Schicht kopieren: `rsync -aHAXS --numeric-ids <alt>/snapshots/<n>/fs/ <rettung>/<name>/`.
+   - Den Arbeitsplatz in OTA starten (baut ihn neu), anhalten, dann
+     ```bash
+     sudo scripts/platz-zurueckspielen.sh ota-s-… <rettung>/ota-s-… --bild <altes Image> --probe
+     sudo scripts/platz-zurueckspielen.sh ota-s-… <rettung>/ota-s-… --bild <altes Image>
+     ```
+     und in OTA fortsetzen. Das Skript ersetzt die neue Schicht durch die gerettete. Das Image muss
+     dasselbe sein wie vorher: Die Schicht enthält nur die Unterschiede dazu.
+
 ## Nützliche Befehle
 
 ```bash

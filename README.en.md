@@ -689,7 +689,9 @@ with packets standing still.
   root workspaces are never paused but switched over at their next resume. If `/srv/ota` with the
   user data sits on the system disk, `scripts/srv-umziehen.sh` moves it to the big disk as a whole;
   a bind mount keeps the path the same
-  ([chapter 40](docs/wiki/en/40-datenorte.md))
+  ([chapter 40](docs/wiki/en/40-datenorte.md)). If Docker and containerd have lost their
+  containers, OTA rebuilds them; `scripts/platz-zurueckspielen.sh` brings back a root workspace's
+  old layer from a copy ([chapter 12](docs/wiki/en/12-fehlersuche.md))
 - **Your own brand**: installation name, accent colour and logo. They appear in the browser tab, on
   the sign-in page (Keycloak's too), on the start screen and in the PWA
   ([chapter 22](docs/wiki/en/22-marke.md))
