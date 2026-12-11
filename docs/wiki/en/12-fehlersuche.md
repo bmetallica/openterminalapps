@@ -1034,6 +1034,15 @@ containerd data still exists (old disk, VM backup), it can be restored, see belo
      ```
      and resume it in OTA. The script replaces the new layer with the rescued one. The image must be
      the same as before: the layer only holds the differences to it.
+   - **All at once**, without a browser and without the users: if the rescued layers sit side by side
+     as `<rescue>/ota-s-…/`, one run does it — start (rebuilds), stop, restore, per workspace.
+     Afterwards all are stopped as before.
+     ```bash
+     docker ps -a --format '{{.Names}}\t{{.CreatedAt}}\t{{.Image}}' > old-images.tsv   # before the reset!
+     sudo scripts/plaetze-zurueckspielen.sh <rescue> --verwalter <admin> --bilder old-images.tsv --probe
+     sudo scripts/plaetze-zurueckspielen.sh <rescue> --verwalter <admin> --bilder old-images.tsv
+     ```
+     Workspaces that already have a container are skipped. At the end it lists what did not work.
 
 ## Useful commands
 

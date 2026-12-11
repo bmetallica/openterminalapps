@@ -1060,6 +1060,15 @@ lässt sie sich zurückspielen, siehe unten.
      ```
      und in OTA fortsetzen. Das Skript ersetzt die neue Schicht durch die gerettete. Das Image muss
      dasselbe sein wie vorher: Die Schicht enthält nur die Unterschiede dazu.
+   - **Alle auf einmal**, ohne Browser und ohne die Nutzer: Liegen die geretteten Schichten als
+     `<rettung>/ota-s-…/` nebeneinander, erledigt das ein Lauf — starten (baut neu), anhalten,
+     zurückspielen, je Arbeitsplatz. Danach sind alle angehalten wie vorher.
+     ```bash
+     docker ps -a --format '{{.Names}}\t{{.CreatedAt}}\t{{.Image}}' > alte-images.tsv   # vor dem Neuaufsetzen!
+     sudo scripts/plaetze-zurueckspielen.sh <rettung> --verwalter <admin> --bilder alte-images.tsv --probe
+     sudo scripts/plaetze-zurueckspielen.sh <rettung> --verwalter <admin> --bilder alte-images.tsv
+     ```
+     Arbeitsplätze, die schon einen Container haben, überspringt es. Am Ende steht, was nicht ging.
 
 ## Nützliche Befehle
 
