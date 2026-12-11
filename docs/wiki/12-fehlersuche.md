@@ -1069,6 +1069,8 @@ lässt sie sich zurückspielen, siehe unten.
      sudo scripts/plaetze-zurueckspielen.sh <rettung> --verwalter <admin> --bilder alte-images.tsv
      ```
      Arbeitsplätze, die schon einen Container haben, überspringt es. Am Ende steht, was nicht ging.
+     Hat jemand zwei Root-Arbeitsplätze derselben Vorlage, baut die Verwaltung seit 2026-12-11 genau
+     den gewählten auf; vorher immer den zuletzt benutzten. Läuft der andere, erst ihn anhalten.
 
 ## Nützliche Befehle
 

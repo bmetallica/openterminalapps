@@ -526,13 +526,19 @@ def start_session(
 
 
 def _starten(body: SessionStartIn, request: Request, user: User,
-             db: DbSession, verwaltung: User | None = None) -> SessionOut:
+             db: DbSession, verwaltung: User | None = None,
+             platz_vorgabe: SessionModel | None = None) -> SessionOut:
     """Einen Arbeitsplatz für `user` starten.
 
     `verwaltung`: Ein Administrator startet ihn im Namen des Nutzers
     (Betrieb → Arbeitsplätze). Dann entfällt nur die Pflicht zum zweiten
     Faktor — sie gilt der Anmeldung des Nutzers, nicht diesem Start. Alles
     andere (Zuhause, Rechte, Grenzen) ist das des Nutzers.
+
+    `platz_vorgabe`: genau dieser angehaltene Root-Arbeitsplatz, nicht der
+    zuletzt benutzte. Hat jemand zwei derselben Vorlage (aus der Zeit vor dem
+    2026-10-07, siehe `platz_ohne_lauf`), baute die Verwaltung sonst immer
+    den neueren auf — der ältere ließ sich nie mehr öffnen.
     """
     if verwaltung is None and needs_totp(user):
         raise HTTPException(
@@ -681,8 +687,8 @@ def _starten(body: SessionStartIn, request: Request, user: User,
     # wurde, und unter derselben Adresse (`/s/<kennung>/`). Hat er keinen
     # Container mehr (neu aufgesetzt), bekommt er einen neuen, behaelt aber
     # seine Kennung und damit Adresse, Verknuepfungen und Protokoll.
-    platz = None
-    if ist_root:
+    platz = platz_vorgabe if ist_root else None
+    if ist_root and platz is None:
         platz = db.scalar(select(SessionModel).where(
             SessionModel.user_id == user.id,
             SessionModel.template_id == tpl.id,

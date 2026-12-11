@@ -145,7 +145,7 @@ def starten(session_id: uuid.UUID, request: Request,
         nutzer, vorlage = sess.user, sess.template
         with _startlauf(nutzer.id, vorlage.id, "neu"):
             out = _starten(SessionStartIn(template_id=vorlage.id), request, nutzer, db,
-                           verwaltung=actor)
+                           verwaltung=actor, platz_vorgabe=sess)
         return {"status": out.status}
     platz_fortsetzen(db, sess, request, actor, platzgrenze=False)
     return {"status": sess.status}

@@ -1043,6 +1043,9 @@ containerd data still exists (old disk, VM backup), it can be restored, see belo
      sudo scripts/plaetze-zurueckspielen.sh <rescue> --verwalter <admin> --bilder old-images.tsv
      ```
      Workspaces that already have a container are skipped. At the end it lists what did not work.
+     If someone has two root workspaces of the same template, since 2026-12-11 the administration
+     rebuilds exactly the chosen one; before, always the most recently used. If the other one runs,
+     stop it first.
 
 ## Useful commands
 
