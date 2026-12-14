@@ -162,7 +162,9 @@ Then:
 
 - **Continue and opencode** talk to `http://ki.ota:8790/v1` instead of the server directly. The name
   resolves in every workspace to the address of its router. The home holds **no API key** any
-  more; the gateway adds it.
+  more; the gateway adds it. Paths under `/v1` go to the server's API base, everything else to
+  its root: `http://ki.ota:8790/metrics`, `/health` or `/running` return the pages of the (first
+  registered) server. Until 2026-12-14 these were appended to the API base too and ended in 404.
 - **The firewall intercepts** what a workspace sends to the address and port of a registered AI
   server and redirects it to the gateway (nft `redirect`). This way scripts, own configurations and
   old instances with the real address go through it too, and so do containers in root workspaces.

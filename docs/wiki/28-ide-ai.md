@@ -158,7 +158,10 @@ Dann gilt:
 
 - **Continue und opencode** sprechen `http://ki.ota:8790/v1` an statt den Server direkt. Der Name
   löst sich in jedem Arbeitsplatz zur Adresse seines Routers auf. Im Zuhause steht **kein
-  API-Schlüssel** mehr; den setzt der Durchgang ein.
+  API-Schlüssel** mehr; den setzt der Durchgang ein. Pfade unter `/v1` gehen an die API-Basis des
+  Servers, alles andere an seine Wurzel: `http://ki.ota:8790/metrics`, `/health` oder `/running`
+  liefern also die Seiten des (ersten eingetragenen) Servers. Bis 2026-12-14 hingen auch sie an der
+  API-Basis und endeten mit 404.
 - **Die Firewall fängt ab**, was aus einem Arbeitsplatz an die Adresse und den Port eines
   eingetragenen KI-Servers geht, und leitet es zum Durchgang um (nft `redirect`). So laufen auch
   Skripte, eigene Konfigurationen und alte Instanzen mit der echten Adresse über ihn, und auch

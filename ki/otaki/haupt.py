@@ -70,6 +70,9 @@ FW_ZUSTAND = Path(os.environ.get("OTA_FW_STATE", "/var/lib/ota-firewall/zustand.
 FASSUNG = "1"
 
 SO_ORIGINAL_DST = 80
+# Erste Pfadteile der OpenAI-API, wenn ein Werkzeug sie ohne /v1 schickt.
+OPENAI_OHNE_PRAEFIX = {"chat", "completions", "embeddings", "models", "responses", "messages",
+                       "rerank", "audio", "images", "moderations"}
 KOERPER_GRENZE = 64 * 1024 * 1024        # Anfragen: Bilder in Chats sind groß
 MITLESEN_GRENZE = 16 * 1024 * 1024       # Antworten ohne Strom: für `usage`
 LEERLAUF = 300                           # offene Verbindung ohne Anfrage
@@ -549,8 +552,20 @@ async def _beantworten(conn: h11.Connection, writer: asyncio.StreamWriter, anfra
             return
         # Der Pfad hängt am Basispfad des Servers: /v1/chat/completions an
         # http://x/api/v1 wird http://x/api/v1/chat/completions.
-        rest = pfad[3:] if pfad.startswith("/v1") else pfad
-        url = server["basis"] + rest
+        #
+        # Alles andere — /metrics, /health, /running, /api/chat (Ollama),
+        # /completion (llama.cpp) — geht an die Wurzel des Servers. Bis zum
+        # 2026-12-14 hing es ebenfalls am Basispfad: Aus /metrics wurde
+        # …/v1/metrics, und der Server antwortete 404. Wer die API-Basis ohne
+        # /v1 einträgt (…:8790 statt …:8790/v1), schickt /chat/completions
+        # usw. ohne Präfix; das bleibt beim Basispfad.
+        erster = pfad.split("?")[0].lstrip("/").split("/")[0]
+        if pfad.startswith("/v1/") or pfad.split("?")[0] == "/v1":
+            url = server["basis"] + pfad[3:]
+        elif erster in OPENAI_OHNE_PRAEFIX:
+            url = server["basis"] + pfad
+        else:
+            url = server["ursprung"] + pfad
     else:
         url = server["ursprung"] + pfad
     werkzeug = _werkzeug(ua, kopf)
