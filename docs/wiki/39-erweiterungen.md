@@ -95,7 +95,7 @@ trotzdem und bettet später nach.
 ## Was die Menschen sehen
 
 - **In opencode** die Werkzeuge `memory_recall`, `memory_search`, `memory_save`, `memory_update`
-  und `memory_forget`, dazu `document_search` und `document_list` für die Dokumente (unten). Jede Sitzung sieht nur ihr eigenes Gedächtnis; Unteragenten und Forks teilen
+  und `memory_forget`, dazu `document_search`, `document_list`, `document_versions`, `document_pages` und `document_read` für die Dokumente (unten). Jede Sitzung sieht nur ihr eigenes Gedächtnis; Unteragenten und Forks teilen
   das ihrer Wurzelsitzung.
 - **opencode · Erinnerungen** in der Seitenleiste (bis 2026-11-04 unter Mein Konto): alle Sitzungen, nach Arbeitsplatz gegliedert. Dort lassen sich
   Einträge lesen, bearbeiten, anheften, löschen, neu anlegen und in andere Sitzungen kopieren oder
@@ -109,25 +109,84 @@ trotzdem und bettet später nach.
   sich hineinkopieren.
 - **⋯ → Gedächtnis (opencode-Sitzungen)** auf der Kachel: dasselbe für die Sitzungen dieses
   Arbeitsplatzes, ohne das Hauptgedächtnis.
-- **Dokumente**, unter dem Hauptgedächtnis: eine Bibliothek je Mensch. Hochladen per Ziehen oder
-  Klicken: PDF mit Textschicht, DOCX, XLSX, PPTX, ODT, ODS, ODP, HTML, TXT, MD, CSV und andere
-  Textdateien.
-  - Ausgelesen wird im Hintergrund und in einem eigenen Prozess mit Zeit- und Speichergrenze.
-    Office-Dateien, die entpackt zu groß würden (ZIP-Bomben), werden abgelehnt.
-  - Gescannte PDFs ohne Textschicht werden mit Hinweis abgelehnt, eine Texterkennung gibt es nicht.
-    Die alten Formate `.doc`, `.xls` und `.ppt` gehen nicht, bitte als `…x` oder PDF speichern.
-  - **Zugangsdaten** im Text werden beim Auslesen durch `[entfernt]` ersetzt, die Ansicht nennt
-    die Zahl der Stellen. Das Original bleibt unverändert und lässt sich herunterladen.
-  - **Freigeben:** auf der Seite einer Sitzung unter „Dokumente für diese Sitzung“ anhaken, oder
-    am Dokument „für alle Sitzungen“ (auch künftige).
-  - **In opencode** durchsucht `document_search` die freigegebenen Dokumente und nennt die Quelle
-    (Dokument, Seite, Überschrift oder Tabellenblatt), `document_list` zeigt, was freigegeben ist.
-    Der Systemprompt sagt opencode, dass es bei Fragen, die nicht diese Sitzung betreffen, zuerst
-    dort suchen soll.
-  - **Grenzen** in den Einstellungen der Erweiterung: MB je Datei (Vorgabe 25) und MB je Mensch
-    (Vorgabe 1024, Originale und Text zusammen).
-  - Die Originale liegen in der Datenbank der Erweiterung. Damit sind sie in OTAs Sicherung, und
-    mit dem Konto oder „alles löschen“ sind sie weg.
+- **Dokumente** und **Suche ausprobieren**, unter dem Hauptgedächtnis: siehe den nächsten Abschnitt.
+
+## Dokumente und Bibliotheken
+
+Jeder Mensch hat seine eigene Sammlung und bestimmt, welcher Arbeitsplatz was davon sieht.
+Aufbau und Suche orientieren sich an
+[docs-mcp-server](https://github.com/arabold/docs-mcp-server) (Grounded Docs).
+
+**Hochladen** per Ziehen oder Klicken: PDF, Word, Excel, PowerPoint (auch `.doc`, `.xls`, `.ppt`),
+ODT, ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, Notebooks und andere Textdateien.
+
+- Alles wird im Hintergrund nach **Markdown** umgewandelt (Xberg); Überschriften und Tabellen
+  bleiben erhalten. Gescannte PDFs gehen durch eine **Texterkennung** (Deutsch und Englisch, etwa
+  eine Sekunde je Seite). Nichts davon verlässt den Server.
+- Das läuft in einem eigenen Prozess mit Zeit- und Speichergrenze. Office-Dateien, die entpackt zu
+  groß würden (ZIP-Bomben), werden abgelehnt.
+- **Zugangsdaten** im Text werden durch `[entfernt]` ersetzt, die Ansicht nennt die Zahl der
+  Stellen. Das Original bleibt unverändert und lässt sich herunterladen.
+
+**Bibliotheken** fassen zusammen, was zusammengehört, in **Versionen** — etwa ein Handbuch 1.8
+und 2.1:
+
+- Eine **neue Version** beginnt als Kopie und als **Entwurf**. Danach lädt man nur die geänderten
+  Dateien hoch; eine mit gleichem Namen ersetzt die vorhandene in dieser Version. opencode sieht
+  sie erst nach **Veröffentlichen**. Unveränderte Dateien werden nur einmal gespeichert.
+- Versionsnummern (`1.8`, `2.1-rc1`) ordnet OTA nach der Nummer. Freie Bezeichnungen wie „Stand
+  März 2026“ gehen auch, dann zählt das Datum.
+
+**Freigeben** je Arbeitsplatz, mit drei Möglichkeiten:
+
+| Einstellung | Was opencode ohne Angabe durchsucht | Andere Versionen |
+|---|---|---|
+| immer die neueste | die neueste veröffentlichte | gezielt möglich („in Version 1.8“) |
+| alle Versionen | jede; jeder Treffer nennt seine Version | gezielt möglich |
+| fest: 1.8 | genau diese | nicht erreichbar |
+
+- „Immer die neueste“ und „alle Versionen“ gibt es auch **für alle Arbeitsplätze**. Was am
+  einzelnen eingestellt ist, geht vor.
+- Eine Version, auf die ein Arbeitsplatz fest eingestellt ist, lässt sich nicht löschen.
+- Ein **Root-Arbeitsplatz** steht einzeln in der Liste. Ein gewöhnlicher Arbeitsplatz bekommt bei
+  jedem Start einen neuen Container; bei ihm gilt die Freigabe deshalb für **jeden aus dieser
+  Vorlage**. In der Liste erscheint ein Arbeitsplatz, sobald er das nächste Mal startet oder
+  fortgesetzt wird.
+- **Einzelne Dokumente** ohne Versionen gibt es weiterhin: je Arbeitsplatz, je Sitzung oder für alle.
+
+**In opencode** stehen fünf Werkzeuge bereit; alle lesen nur:
+
+| Werkzeug | Was es tut |
+|---|---|
+| `document_search` | Suche, auf Wunsch nur in einer Bibliothek, einer Version oder einem Dokument |
+| `document_list` | Bibliotheken mit Versionen, einzelne Dokumente |
+| `document_versions` | Versionen eines Dokuments mit Datum und Notiz; auf Wunsch, welche davon etwas Bestimmtes behandelt, etwa eine Softwareversion |
+| `document_pages` | Seiten, Kapitel, Tabellenblätter oder Folien eines Dokuments |
+| `document_read` | eine Seite ganz lesen, lange in Teilen |
+
+Als Version geht die genaue (`18.2`), ein Bereich (`18.x`, `18`, `^18.2`, `~18.2`) oder `all`. Gibt
+es die genaue nicht, nimmt die Suche die nächstältere und sagt das dazu.
+
+So lässt sich im Gespräch die passende Version finden und gezielt benutzen:
+
+1. „Welche Versionen des Dokuments xyz gibt es?“
+2. „Welche davon bezieht sich auf die Softwareversion 7.4?“ — opencode nennt Version und Fundstelle.
+   Steht die Angabe nirgends wörtlich, sagt das Werkzeug das dazu. Sicherer ist es, sie in der
+   **Notiz** der Version festzuhalten („gilt für Software 7.4“); opencode liest sie mit.
+3. „Gib mir die Infos gezielt aus Version 2.“
+
+Ist für den Arbeitsplatz eine Version **fest** eingestellt, sieht opencode dort nur diese.
+
+**Die Suche** ordnet nach Relevanz. Sie verbindet eine Wortsuche (BM25: seltene Wörter zählen mehr,
+Dokumentname und Kapitel mehr als der Text) mit der Suche nach Bedeutung über den
+Embedding-Server. Ein Treffer bringt die Abschnitte davor und danach aus demselben Kapitel mit.
+
+**Suche ausprobieren** zeigt, was opencode zu einer Frage fände, aus Sicht eines Arbeitsplatzes
+oder einer Sitzung. Steht eine Stelle dort nicht, hat opencode sie auch nicht gesehen.
+
+**Grenzen** stehen in den Einstellungen der Erweiterung: MB je Datei (Vorgabe 25) und MB je Mensch
+(Vorgabe 1024, Originale und Text zusammen). Die Originale liegen in der Datenbank der
+Erweiterung. Damit sind sie in OTAs Sicherung, und mit dem Konto oder „alles löschen“ sind sie weg.
 
 Mehr für die Menschen steht in [Kapitel 33](33-entwickeln.md#opencode-und-sein-gedächtnis-).
 
@@ -136,7 +195,8 @@ Mehr für die Menschen steht in [Kapitel 33](33-entwickeln.md#opencode-und-sein-
 - **Admins lesen keine Inhalte.** Auch die Ansicht zeigt jedem nur sein Eigenes. Unter
   Einstellungen gibt es nur Zahlen (**Zahlen**: Menschen, Sitzungen, Einträge, Speicherbedarf).
 - **Trennung zwischen Menschen** setzt die Datenbank der Erweiterung selbst durch (Row Level
-  Security), nicht nur der Code.
+  Security), nicht nur der Code. Wirksam ist das seit 2026-12-17: Davor lief der Dienst mit einem
+  Datenbankkonto, für das Postgres diese Regeln nicht anwendet, und es trennte allein der Code.
 - **Zugangsdaten** weist das Gedächtnis beim Speichern zurück: Schlüssel, Tokens, Passwörter in
   Adressen.
 - **Ablauf:** Sitzungen ohne Aktivität werden nach der eingestellten Zahl von Tagen gelöscht,

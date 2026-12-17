@@ -427,7 +427,8 @@ explains it in full.
     - each session's entries for reading, editing, pinning, copying and moving;
     - read access for one session to another session's memory;
     - a **main memory** that all sessions of a person read along;
-    - a **document library** (PDF, Office, text) that opencode searches with source references.
+    - **document libraries with versions** (PDF including scans, Office, text), shared per workspace,
+      that opencode searches by relevance and with source references.
       Credentials in the text are removed during extraction.
 
 ### AI gateway and AI usage

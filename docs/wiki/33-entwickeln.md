@@ -123,6 +123,13 @@ Verlauf zusammenfasst und wenn du die Sitzung Tage später mit `opencode -c` for
 - Sitzungen, die lange niemand benutzt hat, werden nach einer Frist gelöscht. Die Frist steht in
   der Ansicht.
 
+**Eigene Dokumente für opencode:** In derselben Ansicht kannst du unter **Dokumente** Handbücher,
+Richtlinien oder Tabellen hochladen und zu **Bibliotheken mit Versionen** zusammenfassen. Je
+Arbeitsplatz bestimmst du, ob opencode immer die neueste Version, alle oder fest eine bestimmte
+benutzt. Dann frag einfach, etwa „Welche Version des Handbuchs gilt für Software 7.4?“ Unter **Suche
+ausprobieren** siehst du, was opencode finden würde. Einzelheiten:
+[Kapitel 39](39-erweiterungen.md#dokumente-und-bibliotheken).
+
 ## Wie ausgelastet ist mein Arbeitsplatz? ✅
 
 `free`, `htop` und `uptime` zeigen im Arbeitsplatz **seine** Grenzen: den Speicher, den er hat,

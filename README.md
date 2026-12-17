@@ -435,7 +435,8 @@ ihn vollständig erklärt.
     - die Einträge jeder Sitzung zum Lesen, Bearbeiten, Anheften, Kopieren und Verschieben;
     - Lesezugriff einer Sitzung auf das Gedächtnis einer anderen;
     - ein **Hauptgedächtnis**, das alle Sitzungen eines Menschen mitlesen;
-    - eine **Dokumentenbibliothek** (PDF, Office, Text), die opencode mit Quellenangabe durchsucht.
+    - **Dokumentenbibliotheken mit Versionen** (PDF auch gescannt, Office, Text), je Arbeitsplatz
+      freigegeben, die opencode nach Relevanz und mit Quellenangabe durchsucht.
       Zugangsdaten im Text werden beim Auslesen entfernt.
 
 ### KI-Durchgang und KI-Nutzung

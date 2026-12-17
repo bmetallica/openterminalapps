@@ -93,7 +93,7 @@ and embeds later.
 ## What people see
 
 - **In opencode** the tools `memory_recall`, `memory_search`, `memory_save`, `memory_update` and
-  `memory_forget`, plus `document_search` and `document_list` for the documents (below). Every session sees only its own memory; subagents and forks share that of their
+  `memory_forget`, plus `document_search`, `document_list`, `document_versions`, `document_pages` and `document_read` for the documents (below). Every session sees only its own memory; subagents and forks share that of their
   root session.
 - **opencode · Memories** in the sidebar (until 2026-11-04 under My account): all sessions, grouped by workspace. There entries can be read, edited,
   pinned, deleted, created and copied or moved to other sessions. A session can also be given
@@ -106,23 +106,81 @@ and embeds later.
   (`memory_recall`) and finds everything else via `memory_search`, so a large main memory does not
   fill every session start. It does not expire. Entries from a session can be copied into it.
 - **⋯ → Memory (opencode sessions)** on the tile: the same for the sessions of this workspace, without the main memory.
-- **Documents**, below the main memory: a library per person. Upload by dragging or clicking: PDF
-  with a text layer, DOCX, XLSX, PPTX, ODT, ODS, ODP, HTML, TXT, MD, CSV and other text files.
-  - Reading happens in the background and in a separate process with time and memory limits.
-    Office files that would unpack too large (zip bombs) are refused.
-  - Scanned PDFs without a text layer are refused with a hint; there is no text recognition. The
-    old formats `.doc`, `.xls` and `.ppt` do not work; please save as `…x` or PDF.
-  - **Credentials** in the text are replaced by `[entfernt]` when reading, and the view shows how
-    many places. The original stays unchanged and can be downloaded.
-  - **Sharing:** tick it on a session's page under "Documents for this session", or choose "for
-    all sessions" on the document (future ones too).
-  - **In opencode** `document_search` searches the shared documents and names the source (document,
-    page, heading or sheet), `document_list` shows what is shared. The system prompt tells opencode
-    to search there first for questions that are not about this session.
-  - **Limits** in the extension's settings: MB per file (default 25) and MB per person (default
-    1024, originals and text together).
-  - The originals live in the extension's database. So they are in OTA's backup, and they are gone
-    with the account or "delete everything".
+- **Documents** and **Try the search**, below the main memory: see the next section.
+
+## Documents and libraries
+
+Every person has their own collection and decides which workspace sees what. Structure and search
+follow [docs-mcp-server](https://github.com/arabold/docs-mcp-server) (Grounded Docs).
+
+**Upload** by dragging or clicking: PDF, Word, Excel, PowerPoint (also `.doc`, `.xls`, `.ppt`), ODT,
+ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, notebooks and other text files.
+
+- Everything is converted to **Markdown** in the background (Xberg); headings and tables are kept.
+  Scanned PDFs go through **text recognition** (German and English, about a second per page).
+  None of it leaves the server.
+- This runs in a separate process with time and memory limits. Office files that would unpack too
+  large (zip bombs) are refused.
+- **Credentials** in the text are replaced by `[entfernt]`, and the view shows how many places. The
+  original stays unchanged and can be downloaded.
+
+**Libraries** hold what belongs together, in **versions** — such as a manual 1.8 and 2.1:
+
+- A **new version** starts as a copy and as a **draft**. Then only the changed files are uploaded; one
+  with the same name replaces the existing one in this version. opencode sees it only after
+  **Publish**. Unchanged files are stored once.
+- Version numbers (`1.8`, `2.1-rc1`) are ordered by number. Free labels such as "As of March 2026"
+  work too; then the date counts.
+
+**Sharing** per workspace, with three choices:
+
+| Setting | What opencode searches by default | Other versions |
+|---|---|---|
+| always the newest | the newest published one | on request ("in version 1.8") |
+| all versions | every one; each hit names its version | on request |
+| fixed: 1.8 | exactly this one | out of reach |
+
+- "Always the newest" and "all versions" are also available **for all workspaces**. What is set for a
+  single workspace takes precedence.
+- A version a workspace is fixed to cannot be deleted.
+- A **root workspace** is listed on its own. An ordinary workspace gets a new container with every
+  start; there the share applies to **any from this template**. A workspace appears in the list the
+  next time it is started or resumed.
+- **Single documents** without versions still exist: per workspace, per session or for all.
+
+**In opencode** there are five tools; all of them only read:
+
+| Tool | What it does |
+|---|---|
+| `document_search` | search, optionally only in one library, version or document |
+| `document_list` | libraries with versions, single documents |
+| `document_versions` | versions of a document with date and note; optionally which of them deals with something, such as a software version |
+| `document_pages` | pages, chapters, sheets or slides of a document |
+| `document_read` | read a whole page, long ones in parts |
+
+A version can be exact (`18.2`), a range (`18.x`, `18`, `^18.2`, `~18.2`) or `all`. If the exact one does
+not exist, the search uses the next older one and says so.
+
+This is how to find the right version in a conversation and use it:
+
+1. "Which versions of the document xyz are there?"
+2. "Which of them refers to software version 7.4?" — opencode names the version and the place. If it
+   is not stated literally anywhere, the tool says so. It is safer to put it into the version's
+   **note** ("applies to software 7.4"); opencode reads it too.
+3. "Give me the information from version 2 only."
+
+If a version is **fixed** for the workspace, opencode sees only that one there.
+
+**The search** ranks by relevance. It combines a word search (BM25: rare words count more, document
+name and chapter more than the text) with a search by meaning through the embedding server. A hit
+brings the passages before and after it from the same chapter.
+
+**Try the search** shows what opencode would find for a question, as seen by a workspace or a
+session. If a passage is not there, opencode has not seen it either.
+
+**Limits** are in the extension's settings: MB per file (default 25) and MB per person (default 1024,
+originals and text together). The originals live in the extension's database. So they are in OTA's
+backup, and they are gone with the account or "delete everything".
 
 More for the people is in [chapter 33](33-entwickeln.md#opencode-and-its-memory-).
 
@@ -131,7 +189,8 @@ More for the people is in [chapter 33](33-entwickeln.md#opencode-and-its-memory-
 - **Admins do not read contents.** The view too shows everyone only their own. Under Settings there
   are only numbers (**Numbers**: people, sessions, entries, storage).
 - **Separation between people** is enforced by the extension's database itself (Row Level
-  Security), not only by the code.
+  Security), not only by the code. This is effective since 2026-12-17: before that the service used
+  a database account to which Postgres does not apply these rules, and only the code separated.
 - The memory refuses **credentials** when saving: keys, tokens, passwords in addresses.
 - **Expiry:** sessions without activity are deleted after the configured number of days, default
   180.
