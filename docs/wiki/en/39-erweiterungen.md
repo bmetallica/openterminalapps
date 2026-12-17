@@ -106,14 +106,17 @@ and embeds later.
   (`memory_recall`) and finds everything else via `memory_search`, so a large main memory does not
   fill every session start. It does not expire. Entries from a session can be copied into it.
 - **⋯ → Memory (opencode sessions)** on the tile: the same for the sessions of this workspace, without the main memory.
-- **Documents** and **Try the search**, below the main memory: see the next section.
+- Three tabs at the top: **Memories** (the above), **Documents** and **Test the search** (next section).
 
-## Documents and libraries
+## Documents and versions
 
 Every person has their own collection and decides which workspace sees what. Structure and search
 follow [docs-mcp-server](https://github.com/arabold/docs-mcp-server) (Grounded Docs).
 
-**Upload** by dragging or clicking: PDF, Word, Excel, PowerPoint (also `.doc`, `.xls`, `.ppt`), ODT,
+**The list** shows all documents with their newest version and where they are shared. A click on the
+name opens the document; the **⋯** menu has new version, sharing and delete.
+
+**Upload** with the button or by dropping files on the page: PDF, Word, Excel, PowerPoint (also `.doc`, `.xls`, `.ppt`), ODT,
 ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, notebooks and other text files.
 
 - Everything is converted to **Markdown** in the background (Xberg); headings and tables are kept.
@@ -124,19 +127,26 @@ ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, notebooks and other text files.
 - **Credentials** in the text are replaced by `[entfernt]`, and the view shows how many places. The
   original stays unchanged and can be downloaded.
 
-**Libraries** hold what belongs together, in **versions** — such as a manual 1.8 and 2.1:
+A document is **one file**, and each version is a new edition of it. Before uploading, a window asks
+where the file belongs:
 
-- A **new version** starts as a copy and as a **draft**. Then only the changed files are uploaded; one
-  with the same name replaces the existing one in this version. opencode sees it only after
-  **Publish**. Unchanged files are stored once.
+- **New document**, with or without a version, shared right away if wanted. Several files at once
+  each become their own document.
+- **New version of** an existing one. OTA recognises version and document from the file name and
+  suggests them: `Manual_v2.2.pdf` becomes version 2.2 of "Manual". The previous version is kept.
+- **opencode should use it right away:** the version becomes active once the file has been read.
+  Without the tick, or if the file cannot be read, it stays "not active yet" until someone clicks
+  **Activate**. Until then opencode keeps working with the previous one.
 - Version numbers (`1.8`, `2.1-rc1`) are ordered by number. Free labels such as "As of March 2026"
-  work too; then the date counts.
-- Everything can be **changed later**: label, date and note below the version's heading; the version of
-  one document on the document itself, under "Change version". Fixed shares survive renaming.
-- A single document gets a library and a version through "Give it a version". From then on the
-  library's sharing applies instead of its own.
+  work too; then the date counts. Unchanged files are stored once.
 
-**Sharing** per workspace, with three choices:
+**Changing later:** on a document's page, click name, description, version, date or note. Enter or a
+click elsewhere saves, Escape cancels. The **⋯** menu of a version
+replaces its file. A document without a version gets one through "Set a version". Shares with
+workspaces stay, those with single sessions are dropped; the view says so.
+
+**Sharing:** the top of the page says in one sentence where opencode uses the document. **Change** opens
+the choice, for all workspaces or for each one:
 
 | Setting | What opencode searches by default | Other versions |
 |---|---|---|
@@ -150,14 +160,15 @@ ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, notebooks and other text files.
 - A **root workspace** is listed on its own. An ordinary workspace gets a new container with every
   start; there the share applies to **any from this template**. A workspace appears in the list the
   next time it is started or resumed.
-- **Single documents** without versions still exist: per workspace, per session or for all.
+- A document **without a version** can also be shared with single sessions, on the session's page on the
+  "Memories" tab.
 
 **In opencode** there are five tools; all of them only read:
 
 | Tool | What it does |
 |---|---|
 | `document_search` | search, optionally only in one library, version or document |
-| `document_list` | libraries with versions, single documents |
+| `document_list` | documents with versions (called "library" there), single documents |
 | `document_versions` | versions of a document with date and note; optionally which of them deals with something, such as a software version |
 | `document_pages` | pages, chapters, sheets or slides of a document |
 | `document_read` | read a whole page, long ones in parts |
@@ -179,7 +190,7 @@ If a version is **fixed** for the workspace, opencode sees only that one there.
 name and chapter more than the text) with a search by meaning through the embedding server. A hit
 brings the passages before and after it from the same chapter.
 
-**Try the search** shows what opencode would find for a question, as seen by a workspace or a
+**Test the search** shows what opencode would find for a question, as seen by a workspace or a
 session. If a passage is not there, opencode has not seen it either.
 
 **Limits** are in the extension's settings: MB per file (default 25) and MB per person (default 1024,

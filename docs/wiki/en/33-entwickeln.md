@@ -117,11 +117,11 @@ session days later with `opencode -c`.
 - **Nobody but you** sees your entries, not even the administration.
 - Sessions nobody has used for a long time are deleted after a period. The view shows the period.
 
-**Your own documents for opencode:** in the same view, under **Documents**, you can upload manuals,
-guidelines or spreadsheets and group them into **libraries with versions**. For each workspace you
+**Your own documents for opencode:** in the same view, on the **Documents** tab, you can upload manuals,
+guidelines or spreadsheets, also in several **versions**. For each workspace you
 decide whether opencode always uses the newest version, all of them or a fixed one. Then just ask,
-for example "Which version of the manual applies to software 7.4?" **Try the search** shows what
-opencode would find. Details: [chapter 39](39-erweiterungen.md#documents-and-libraries).
+for example "Which version of the manual applies to software 7.4?" **Test the search** shows what
+opencode would find. Details: [chapter 39](39-erweiterungen.md#documents-and-versions).
 
 ## How busy is my workspace? ✅
 

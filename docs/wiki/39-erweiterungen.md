@@ -109,15 +109,18 @@ trotzdem und bettet später nach.
   sich hineinkopieren.
 - **⋯ → Gedächtnis (opencode-Sitzungen)** auf der Kachel: dasselbe für die Sitzungen dieses
   Arbeitsplatzes, ohne das Hauptgedächtnis.
-- **Dokumente** und **Suche ausprobieren**, unter dem Hauptgedächtnis: siehe den nächsten Abschnitt.
+- Drei Reiter oben: **Erinnerungen** (das Obige), **Dokumente** und **Suche testen** (nächster Abschnitt).
 
-## Dokumente und Bibliotheken
+## Dokumente und Versionen
 
 Jeder Mensch hat seine eigene Sammlung und bestimmt, welcher Arbeitsplatz was davon sieht.
 Aufbau und Suche orientieren sich an
 [docs-mcp-server](https://github.com/arabold/docs-mcp-server) (Grounded Docs).
 
-**Hochladen** per Ziehen oder Klicken: PDF, Word, Excel, PowerPoint (auch `.doc`, `.xls`, `.ppt`),
+**Die Liste** zeigt alle Dokumente mit neuester Version und Freigabe. Ein Klick auf den Namen öffnet
+das Dokument, das Menü **⋯** enthält neue Version, Freigabe und Löschen.
+
+**Hochladen** über den Knopf oder durch Ziehen auf die Seite: PDF, Word, Excel, PowerPoint (auch `.doc`, `.xls`, `.ppt`),
 ODT, ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, Notebooks und andere Textdateien.
 
 - Alles wird im Hintergrund nach **Markdown** umgewandelt (Xberg); Überschriften und Tabellen
@@ -128,21 +131,28 @@ ODT, ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, Notebooks und andere Textdateien.
 - **Zugangsdaten** im Text werden durch `[entfernt]` ersetzt, die Ansicht nennt die Zahl der
   Stellen. Das Original bleibt unverändert und lässt sich herunterladen.
 
-**Bibliotheken** fassen zusammen, was zusammengehört, in **Versionen** — etwa ein Handbuch 1.8
-und 2.1:
+Ein Dokument ist **eine Datei**, jede Version eine neue Fassung davon. Vor dem Hochladen fragt ein
+Fenster, wohin die Datei gehört:
 
-- Eine **neue Version** beginnt als Kopie und als **Entwurf**. Danach lädt man nur die geänderten
-  Dateien hoch; eine mit gleichem Namen ersetzt die vorhandene in dieser Version. opencode sieht
-  sie erst nach **Veröffentlichen**. Unveränderte Dateien werden nur einmal gespeichert.
+- **Neues Dokument**, mit oder ohne Version, auf Wunsch gleich freigegeben. Mehrere Dateien auf
+  einmal werden je ein eigenes Dokument.
+- **Neue Version von** einem vorhandenen. Version und Dokument erkennt OTA am Dateinamen und schlägt
+  sie vor: `Handbuch_v2.2.pdf` wird Version 2.2 von „Handbuch“. Die vorige Version bleibt
+  erhalten.
+- **opencode soll sie gleich benutzen:** Die Version wird aktiv, sobald die Datei ausgelesen ist.
+  Ohne den Haken, oder wenn die Datei nicht lesbar ist, bleibt sie „noch nicht aktiv“, bis jemand
+  **Aktivieren** klickt. Bis dahin arbeitet opencode mit der bisherigen weiter.
 - Versionsnummern (`1.8`, `2.1-rc1`) ordnet OTA nach der Nummer. Freie Bezeichnungen wie „Stand
-  März 2026“ gehen auch, dann zählt das Datum.
-- **Nachträglich ändern** lässt sich alles: Bezeichnung, Stand und Notiz unter der Überschrift der
-  Version; die Version eines einzelnen Dokuments an ihm selbst unter „Version ändern“. Feste
-  Freigaben bleiben beim Umbenennen bestehen.
-- Ein einzelnes Dokument bekommt über „Mit Version versehen“ eine Bibliothek und eine Version. Dann
-  gilt deren Freigabe statt seiner bisherigen.
+  März 2026“ gehen auch, dann zählt das Datum. Unveränderte Dateien werden nur einmal gespeichert.
 
-**Freigeben** je Arbeitsplatz, mit drei Möglichkeiten:
+**Nachträglich ändern:** Auf der Seite eines Dokuments genügt ein Klick auf Name, Beschreibung,
+Version, Stand oder Notiz. Enter oder ein Klick daneben speichert, Escape bricht ab. Über das
+Menü **⋯** einer Version lässt sich ihre Datei ersetzen. Ein Dokument ohne Version bekommt sie über
+„Version angeben“. Freigaben für Arbeitsplätze bleiben dabei bestehen, solche für einzelne Sitzungen
+entfallen; die Ansicht sagt das.
+
+**Freigeben:** Oben auf der Seite steht als Satz, wo opencode das Dokument benutzt. **Ändern** öffnet
+die Auswahl, für alle Arbeitsplätze oder je Arbeitsplatz:
 
 | Einstellung | Was opencode ohne Angabe durchsucht | Andere Versionen |
 |---|---|---|
@@ -157,14 +167,15 @@ und 2.1:
   jedem Start einen neuen Container; bei ihm gilt die Freigabe deshalb für **jeden aus dieser
   Vorlage**. In der Liste erscheint ein Arbeitsplatz, sobald er das nächste Mal startet oder
   fortgesetzt wird.
-- **Einzelne Dokumente** ohne Versionen gibt es weiterhin: je Arbeitsplatz, je Sitzung oder für alle.
+- Ein Dokument **ohne Version** lässt sich auch für einzelne Sitzungen freigeben, auf der Seite der
+  Sitzung im Reiter „Erinnerungen“.
 
 **In opencode** stehen fünf Werkzeuge bereit; alle lesen nur:
 
 | Werkzeug | Was es tut |
 |---|---|
 | `document_search` | Suche, auf Wunsch nur in einer Bibliothek, einer Version oder einem Dokument |
-| `document_list` | Bibliotheken mit Versionen, einzelne Dokumente |
+| `document_list` | Dokumente mit Versionen (dort „library“ genannt), einzelne Dokumente |
 | `document_versions` | Versionen eines Dokuments mit Datum und Notiz; auf Wunsch, welche davon etwas Bestimmtes behandelt, etwa eine Softwareversion |
 | `document_pages` | Seiten, Kapitel, Tabellenblätter oder Folien eines Dokuments |
 | `document_read` | eine Seite ganz lesen, lange in Teilen |
@@ -186,7 +197,7 @@ Ist für den Arbeitsplatz eine Version **fest** eingestellt, sieht opencode dort
 Dokumentname und Kapitel mehr als der Text) mit der Suche nach Bedeutung über den
 Embedding-Server. Ein Treffer bringt die Abschnitte davor und danach aus demselben Kapitel mit.
 
-**Suche ausprobieren** zeigt, was opencode zu einer Frage fände, aus Sicht eines Arbeitsplatzes
+**Suche testen** zeigt, was opencode zu einer Frage fände, aus Sicht eines Arbeitsplatzes
 oder einer Sitzung. Steht eine Stelle dort nicht, hat opencode sie auch nicht gesehen.
 
 **Grenzen** stehen in den Einstellungen der Erweiterung: MB je Datei (Vorgabe 25) und MB je Mensch
