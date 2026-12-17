@@ -136,6 +136,11 @@ und 2.1:
   sie erst nach **Veröffentlichen**. Unveränderte Dateien werden nur einmal gespeichert.
 - Versionsnummern (`1.8`, `2.1-rc1`) ordnet OTA nach der Nummer. Freie Bezeichnungen wie „Stand
   März 2026“ gehen auch, dann zählt das Datum.
+- **Nachträglich ändern** lässt sich alles: Bezeichnung, Stand und Notiz unter der Überschrift der
+  Version; die Version eines einzelnen Dokuments an ihm selbst unter „Version ändern“. Feste
+  Freigaben bleiben beim Umbenennen bestehen.
+- Ein einzelnes Dokument bekommt über „Mit Version versehen“ eine Bibliothek und eine Version. Dann
+  gilt deren Freigabe statt seiner bisherigen.
 
 **Freigeben** je Arbeitsplatz, mit drei Möglichkeiten:
 

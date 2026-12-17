@@ -131,6 +131,10 @@ ODS, ODP, RTF, EPUB, HTML, Markdown, CSV, notebooks and other text files.
   **Publish**. Unchanged files are stored once.
 - Version numbers (`1.8`, `2.1-rc1`) are ordered by number. Free labels such as "As of March 2026"
   work too; then the date counts.
+- Everything can be **changed later**: label, date and note below the version's heading; the version of
+  one document on the document itself, under "Change version". Fixed shares survive renaming.
+- A single document gets a library and a version through "Give it a version". From then on the
+  library's sharing applies instead of its own.
 
 **Sharing** per workspace, with three choices:
 
