@@ -191,7 +191,10 @@ name and chapter more than the text) with a search by meaning through the embedd
 brings the passages before and after it from the same chapter.
 
 **Test the search** shows what opencode would find for a question, as seen by a workspace or a
-session. If a passage is not there, opencode has not seen it either.
+session. If a passage is not there, opencode has not seen it either. The 6 best matches are
+shown, and above them how often the search words occur in total. **Show all occurrences** lists every
+page with them. opencode is told as well when there is more, and can get all pages through
+`document_pages`. With several search words, only passages containing all of them count.
 
 **Limits** are in the extension's settings: MB per file (default 25) and MB per person (default 1024,
 originals and text together). The originals live in the extension's database. So they are in OTA's

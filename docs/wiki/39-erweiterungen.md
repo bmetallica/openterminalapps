@@ -199,6 +199,10 @@ Embedding-Server. Ein Treffer bringt die Abschnitte davor und danach aus demselb
 
 **Suche testen** zeigt, was opencode zu einer Frage fände, aus Sicht eines Arbeitsplatzes
 oder einer Sitzung. Steht eine Stelle dort nicht, hat opencode sie auch nicht gesehen.
+Gezeigt werden die 6 besten Treffer, darüber steht, wie oft die Suchwörter insgesamt vorkommen.
+**Alle Fundstellen anzeigen** listet jede Seite mit ihnen auf. Auch opencode erfährt, wenn es mehr
+gibt, und kann alle Seiten über `document_pages` abrufen. Bei mehreren Suchwörtern zählen die
+Abschnitte, in denen alle zusammen stehen.
 
 **Grenzen** stehen in den Einstellungen der Erweiterung: MB je Datei (Vorgabe 25) und MB je Mensch
 (Vorgabe 1024, Originale und Text zusammen). Die Originale liegen in der Datenbank der
