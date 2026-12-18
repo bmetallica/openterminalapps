@@ -134,6 +134,11 @@ KONTO_DATEN_TAGE_MAX = 365
 FREIGABE_GB = "freigaben.max_gb"
 FREIGABE_STUFEN = (1, 5, 10, 0)
 
+# Gruppenlaufwerke für die ganze Anlage ein- oder ausschalten. Aus heißt: Die
+# Oberfläche zeigt keine, die API weist jeden Zugriff ab, und neue Container
+# bekommen keine. Die Dateien bleiben auf der Platte (routers/groupfiles.py).
+GRUPPENLAUFWERKE = "gruppenlaufwerke.an"
+
 DEFAULTS: dict[str, Any] = {
     # Acht Stunden: ein Arbeitstag. Wer morgens kommt, meldet sich einmal an.
     AUTH_IDLE_MINUTES: 480,
@@ -169,6 +174,7 @@ DEFAULTS: dict[str, Any] = {
     REPO_ALTER_ROT: 30,
     KONTO_DATEN: {"an": False, "tage": 30},
     FREIGABE_GB: 5,
+    GRUPPENLAUFWERKE: True,
 }
 
 _cache: dict[str, tuple[float, Any]] = {}

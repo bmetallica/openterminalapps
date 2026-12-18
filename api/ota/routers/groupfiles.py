@@ -33,11 +33,23 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from sqlalchemy.orm import Session as DbSession
 
-from .. import agent_client, audit
+from .. import agent_client, audit, settings_store
 from ..db import get_db
 from ..deps import current_user
 from ..models import Group, User
 from ..schemas import SharedDirIn
+
+def _eingeschaltet(db: DbSession = Depends(get_db)) -> bool:
+    """Sind die Gruppenlaufwerke für die Anlage an (Einstellungen → Dateien)?"""
+    return bool(settings_store.get(db, settings_store.GRUPPENLAUFWERKE))
+
+
+def _nur_wenn_an(an: bool = Depends(_eingeschaltet)) -> None:
+    # Abgeschaltet sieht ein Laufwerk aus wie eines, das es nicht gibt: Die
+    # Dateien bleiben auf der Platte, aber niemand kommt über den Browser hin.
+    if not an:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Dieses Laufwerk gibt es nicht.")
+
 
 router = APIRouter(prefix="/api/groupfiles", tags=["groupfiles"])
 
@@ -49,28 +61,31 @@ def _meine(me: User, group_id: uuid.UUID) -> Group:
     Für jemanden, der nicht dazugehört, ist beides dasselbe.
     """
     for g in me.groups:
-        if g.id == group_id:
+        if g.id == group_id and g.laufwerk:
             return g
     raise HTTPException(status.HTTP_404_NOT_FOUND, "Dieses Laufwerk gibt es nicht.")
 
 
 @router.get("")
-def meine_gruppen(me: User = Depends(current_user)) -> list[dict]:
-    """Welche Laufwerke dieser Mensch hat. Die Grundlage für die Umschaltung."""
+def meine_gruppen(me: User = Depends(current_user), an: bool = Depends(_eingeschaltet)) -> list[dict]:
+    """Welche Laufwerke dieser Mensch hat. Die Grundlage für die Umschaltung.
+    Abgeschaltet: keine, dann zeigt die Oberfläche auch keinen Wähler."""
+    if not an:
+        return []
     return [
         {"id": str(g.id), "name": g.name}
-        for g in sorted(me.groups, key=lambda g: g.name.lower())
+        for g in sorted(me.groups, key=lambda g: g.name.lower()) if g.laufwerk
     ]
 
 
-@router.get("/{group_id}")
+@router.get("/{group_id}", dependencies=[Depends(_nur_wenn_an)])
 def listing(group_id: uuid.UUID, path: str = "",
             me: User = Depends(current_user)) -> dict:
     _meine(me, group_id)
     return agent_client.group_list(str(group_id), path)
 
 
-@router.get("/{group_id}/file")
+@router.get("/{group_id}/file", dependencies=[Depends(_nur_wenn_an)])
 def download(group_id: uuid.UUID, path: str,
              me: User = Depends(current_user)) -> Response:
     _meine(me, group_id)
@@ -81,7 +96,7 @@ def download(group_id: uuid.UUID, path: str,
     )
 
 
-@router.post("/{group_id}/upload")
+@router.post("/{group_id}/upload", dependencies=[Depends(_nur_wenn_an)])
 async def upload(group_id: uuid.UUID, request: Request, path: str = "",
                  file: UploadFile = File(...),
                  me: User = Depends(current_user),
@@ -101,7 +116,7 @@ async def upload(group_id: uuid.UUID, request: Request, path: str = "",
     return result
 
 
-@router.post("/{group_id}/dir")
+@router.post("/{group_id}/dir", dependencies=[Depends(_nur_wenn_an)])
 def make_dir(group_id: uuid.UUID, body: SharedDirIn, request: Request,
              me: User = Depends(current_user),
              db: DbSession = Depends(get_db)) -> dict:
@@ -114,7 +129,7 @@ def make_dir(group_id: uuid.UUID, body: SharedDirIn, request: Request,
     return result
 
 
-@router.delete("/{group_id}")
+@router.delete("/{group_id}", dependencies=[Depends(_nur_wenn_an)])
 def remove(group_id: uuid.UUID, path: str, request: Request,
            me: User = Depends(current_user),
            db: DbSession = Depends(get_db)) -> dict:

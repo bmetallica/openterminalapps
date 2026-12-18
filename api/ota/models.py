@@ -140,6 +140,9 @@ class Group(Base):
     # Start einer Session, nicht bei der Anmeldung: Wer sich nicht anmelden
     # kann, kann auch keinen zweiten Faktor einrichten.
     require_totp: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Bekommt diese Gruppe ein Gruppenlaufwerk? Nur wirksam, solange die
+    # Gruppenlaufwerke für die Anlage an sind (settings_store.GRUPPENLAUFWERKE).
+    laufwerk: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     members: Mapped[list[User]] = relationship(

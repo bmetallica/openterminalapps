@@ -69,7 +69,7 @@ error). A slow AI server should not stop the work.
 
 ## Turning it on
 
-Under **Settings → AI security**. It requires the AI gateway (Settings → IDE AI → gateway). It applies
+Under **Settings → AI → AI security**. It requires the AI gateway (Settings → AI → IDE AI → gateway). It applies
 immediately to all requests through the gateway, including Open WebUI if it is connected through the
 gateway (`:8791`, [chapter 28](28-ide-ai.md)).
 
@@ -109,7 +109,7 @@ In the menu **Security**, area **AI gateway: prompt injection**, for administrat
 
 A counter says *that* something was flagged, not *what*. To follow up a case, for example to
 recognise a false alarm or to find the file that contained an attack, there are **case reports**.
-They are **off by default**: *Settings → AI security → Case reports*.
+They are **off by default**: *Settings → AI → AI security → Case reports*.
 
 **What a case report contains:**
 
@@ -211,7 +211,7 @@ report when and why must remain traceable later on.
 
 | Observation | Cause |
 |---|---|
-| The page shows no checked content | AI security off, gateway not active, or the tools do not go through the gateway (Settings → IDE AI) |
+| The page shows no checked content | AI security off, gateway not active, or the tools do not go through the gateway (Settings → AI → IDE AI) |
 | Many "model did not answer in time" errors | Time limit too tight or AI server busy. Smaller model, longer time limit or *only suspicious* |
 | "Model answer not readable" | The model does not stick to the JSON format. **Test** shows the answer; choose another model |
 | An assistant stops with "OTA-Sicherheit: …" | Block mode, and content it read was suspicious. Look at the type on the page; on a false alarm switch to Warn |

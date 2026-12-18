@@ -7,7 +7,7 @@ installation feels like *our tool* or like third-party software: what it is call
 has and which logo is at the top left. Exactly these three can be set, and nothing more — this is not
 meant to become a design kit.
 
-Found under **Settings → Brand**. It needs the permission `settings.manage`.
+Found under **Settings → General → Brand**. It needs the permission `settings.manage`.
 
 ## What changes
 
@@ -20,7 +20,7 @@ Found under **Settings → Brand**. It needs the permission `settings.manage`.
 Everything applies immediately and for everyone — it is a setting of the installation, not of the
 individual browser. The opposite of **theme** (dark/light) and **language**: those live in the
 browser, because they belong to the workplace and not to the installation. (For people who never
-switch, the language falls back to the installation's default language, under Settings → Language.)
+switch, the language falls back to the installation's default language, under Settings → General → Language.)
 
 ## The logo
 

@@ -103,6 +103,7 @@ class GroupOut(BaseModel):
     member_count: int = 0
     is_system: bool = False
     require_totp: bool = False
+    laufwerk: bool = True
     # Verzeichnisgruppen, aus denen diese Gruppe Mitglieder bezieht.
     ldap_gruppen: list[str] = []
     # Nach dem Speichern einer geaenderten Kopplung: was der Abgleich ergab.
@@ -115,6 +116,8 @@ class GroupIn(BaseModel):
     priority: int = Field(default=100, ge=1, le=9999)
     permissions: list[str] = []
     require_totp: bool = False
+    # Ein Gruppenlaufwerk für diese Gruppe? None: nicht anfassen (ältere Oberfläche).
+    laufwerk: bool | None = None
     # None heisst: Kopplung nicht anfassen. Eine Oberflaeche, die das Feld
     # nicht kennt, soll sie nicht nebenbei loeschen.
     ldap_gruppen: list[str] | None = None
@@ -777,6 +780,8 @@ class SettingsIn(BaseModel):
     konto_daten_frist_tage: int | None = None
     # Größe eines geteilten Ordners, ab der Hinweise kommen (GB, 0 = keine).
     freigabe_gb: int | None = None
+    # Gruppenlaufwerke für die ganze Anlage (settings_store.GRUPPENLAUFWERKE).
+    gruppenlaufwerke: bool | None = None
 
 
 

@@ -21,7 +21,7 @@ Editoren.
 
 ## Einschalten
 
-Unter **Einstellungen → IDE-AI**:
+Unter **Einstellungen → KI → IDE-AI**:
 
 1. **Adresse des KI-Servers** eintragen, mit `/v1`, z. B. `http://192.168.50.2:3000/v1` (vLLM) oder
    `http://192.168.50.3:8080/v1` (llama.cpp). Ohne Pfad ergänzt OTA `/v1`.
@@ -153,7 +153,7 @@ muss der OTA-Host den Server erreichen können (die Arbeitsplätze gehen über s
 ### Der KI-Durchgang
 
 Der Durchgang ist ein eigener kleiner Dienst, `ota-ki`. Er läuft im Netzwerk-Namensraum der Firewall
-und lauscht dort auf Port 8790. Eingeschaltet wird er unter **Einstellungen → IDE-AI → KI-Durchgang**.
+und lauscht dort auf Port 8790. Eingeschaltet wird er unter **Einstellungen → KI → IDE-AI → KI-Durchgang**.
 Dann gilt:
 
 - **Continue und opencode** sprechen `http://ki.ota:8790/v1` an statt den Server direkt. Der Name
@@ -200,7 +200,7 @@ Administratoren immer. Ohne Gruppe gilt er für alle.
 
 ### Nutzungsstatistik
 
-Mit eingeschaltetem Durchgang lässt sich unter **Einstellungen → IDE-AI → Nutzungsstatistik**
+Mit eingeschaltetem Durchgang lässt sich unter **Einstellungen → KI → IDE-AI → Nutzungsstatistik**
 zählen, wer die KI wie oft anspricht. Zu sehen ist das an drei Stellen.
 
 **Betrieb → KI-Nutzung, ohne Namen.** Was die Verwaltung zuerst sieht, für einen wählbaren
@@ -326,7 +326,7 @@ er nicht mehr.
    `sudo make update`. Das veröffentlicht den Eingang am Host und **startet den Router neu**: Die
    Arbeitsplätze sind kurz ohne Netz. Der Port muss frei sein. `OTA_KI_EXTERN_BIND` begrenzt die
    Adresse, an der er lauscht (Vorgabe: alle). Ohne den Port bleibt alles wie bisher.
-2. Unter **Einstellungen → IDE-AI → Externe Dienste** einen Dienst anlegen, z. B. „Open WebUI“.
+2. Unter **Einstellungen → KI → IDE-AI → Externe Dienste** einen Dienst anlegen, z. B. „Open WebUI“.
    OTA zeigt den Schlüssel **genau einmal** und speichert danach nur seinen SHA-256. Geht er
    verloren: Dienst entfernen und neu anlegen.
 3. In Open WebUI unter **Administration → Einstellungen → Verbindungen → OpenAI-API** die
@@ -439,7 +439,7 @@ Die Einstellungsseite zeigt, welche Fassungen in der Paketquelle liegen.
 | Open WebUI: „Unbekannter Schlüssel“ (401) | Schlüssel falsch übernommen oder Dienst entfernt. Dienst neu anlegen, Schlüssel neu eintragen |
 | Open WebUI erreicht `http://<host>:8791` nicht | `OTA_KI_EXTERN_PORT` in `deploy/.env` gesetzt und danach `make update`? `docker port ota-firewall` zeigt den Port. Eine Firewall am Host muss ihn für das Netz von Open WebUI durchlassen |
 | Anfragen über Open WebUI „nicht zuzuordnen“ | `ENABLE_FORWARD_USER_INFO_HEADERS=true` fehlt am Container, oder die E-Mail in Open WebUI passt zu keinem OTA-Konto |
-| In der KI-Nutzung keine Zahlen | Statistik an? Durchgang bereit (Einstellungen → IDE-AI)? Die API holt jede Minute ab: `docker logs ota-api 2>&1 \| grep KI-Nutzung` |
+| In der KI-Nutzung keine Zahlen | Statistik an? Durchgang bereit (Einstellungen → KI → IDE-AI)? Die API holt jede Minute ab: `docker logs ota-api 2>&1 \| grep KI-Nutzung` |
 
 Prüfreihe: `scripts/test-ide-ai.sh`. Sie startet jede Vorlage mit einem passenden Editor und fragt
 den KI-Server aus dem Arbeitsplatz. Vorgabe ist der llama.cpp-Server der Testanlage; ein anderer

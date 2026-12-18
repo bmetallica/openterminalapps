@@ -229,7 +229,7 @@ curl -sk https://ota.ki.firma.local/api/gibtsnicht -o /dev/null
 docker logs ota-traefik --tail 5 | grep gibtsnicht     # first column = sender
 ```
 
-### The directory (interface → Settings → Directory in Keycloak)
+### The directory (interface → Settings → Sign-in → Directory in Keycloak)
 
 ```
 Address          ldaps://<name of the LDAP server>:636

@@ -182,7 +182,7 @@ light or "match the system". Both are available **already on the sign-in page**.
 language live in the browser: they are a question of the workplace, not of identity. The same
 person at a light screen in the office and a dark one at home should not have to change their
 account for it. The language is additionally remembered on the account; whoever never chooses gets
-the installation's default language (Settings → Language).
+the installation's default language (Settings → General → Language).
 
 "Match the system" is the default and follows the operating system, even when it switches by
 itself in the evening. Whoever commits to one overrides that permanently.
@@ -254,6 +254,10 @@ In the group editor there is **"Second factor is required"**. If it is on, for e
 The enforcement can also be set for the system groups — especially for them: *"admins must have
 two-factor"* is the most common wish.
 
+Also in the group editor: **"Group drive"** (default on). Off means the group gets no shared drive;
+the files stay on disk. Good for groups that only bundle permissions
+([chapter 17](17-ablage-und-startskript.md)).
+
 WebAuthn and passkeys are ✅ available — as a second factor next to the one-time password, not as a
 replacement for the password.
 
@@ -261,7 +265,7 @@ replacement for the password.
 
 **One way, not two.** A directory is connected in **Keycloak** — sign-in lives there, the accounts
 are kept there, and OTA takes them over and assigns their groups. It is set up from OTA's
-interface: **Administration → Settings → Sign-in and directory**. You do not need the Keycloak
+interface: **Administration → Settings → Sign-in → Sign-in and directory**. You do not need the Keycloak
 console for it.
 
 How that works in detail is in
@@ -436,7 +440,7 @@ When someone leaves: disable the account, end sessions, then delete. Profiles co
 
 ### What happens to the data of a deleted account ✅
 
-*Since 2026-11-25.* Under **Settings → Deleting accounts**:
+*Since 2026-11-25.* Under **Settings → Audit log and deletion → Deleting accounts**:
 
 | Setting | Home and storage | Backups of the account |
 |---|---|---|

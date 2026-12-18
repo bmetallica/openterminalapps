@@ -223,10 +223,25 @@ nicht die Ausnahme.
 
 Gesichert wird es mit `make backup` zusammen mit den übrigen Inhalten ([Kapitel 14](14-sicherung.md)).
 
-### Abschalten je Workspace
+### Abschalten
 
-Im Workspace-Editor unter **Ressourcen → Gruppenlaufwerke**. Vorgabe ist **an**. Aus ergibt Sinn
-für Arbeitsplätze, die bewusst abgeschottet sein sollen.
+Drei Schalter, die alle **an** sein müssen, damit ein Laufwerk erscheint:
+
+| Schalter | Wo | Wirkt auf |
+|---|---|---|
+| **Gruppenlaufwerke anbieten** | Einstellungen → Dateien und Platz → Ablagen | die ganze Anlage |
+| **Gruppenlaufwerk** | Nutzer → Gruppen → Gruppe bearbeiten | diese eine Gruppe |
+| **Gruppenlaufwerke einhängen** | Workspace-Editor → Ressourcen | diesen Workspace |
+
+Ist einer davon aus, sieht im Browser niemand das Laufwerk (die API antwortet „gibt es nicht“), und
+Arbeitsplätze, die danach starten, bekommen es nicht. Ein laufender Arbeitsplatz behält es bis zum
+nächsten Start, ein Root-Arbeitsplatz bis zum **Neu aufsetzen**; aus demselben Grund wie unter
+[Wann ein Entzug wirkt](#wann-ein-entzug-wirkt). **Die Dateien bleiben auf der Platte** und sind
+nach dem Wiedereinschalten unverändert da. Beide Schalter in Einstellungen und Gruppe stehen mit
+ihrem Wert im Protokoll (`settings.gruppenlaufwerke`, `group.updated`).
+
+Aus ergibt Sinn, wenn statt Gruppenlaufwerken die [geteilten Ordner](31-dateien.md) genutzt
+werden sollen, oder für Gruppen, die nur Rechte bündeln und kein gemeinsames Laufwerk brauchen.
 
 ## Geteilte Ordner ✅
 
@@ -254,7 +269,7 @@ Programme, die gerade eine Datei im entzogenen Ordner offen haben, verlieren den
 
 ### Größe
 
-Unter **Einstellungen → Platz → Größe je geteiltem Ordner**: 1, 5 oder 10 GB oder ohne Grenze,
+Unter **Einstellungen → Dateien und Platz → Ablagen → Größe je geteiltem Ordner**: 1, 5 oder 10 GB oder ohne Grenze,
 Vorgabe 5 GB. Die API misst alle zehn Minuten. Liegt ein Ordner darüber, sieht der Besitzer einen
 Hinweis, und wer Einstellungen ändern darf, sieht auf Dashboard, Überwachung und Einstellungen eine
 Liste mit Besitzer, Ordner und Größe. **Gesperrt wird nichts:** Ein Ordner, der nur noch lesbar

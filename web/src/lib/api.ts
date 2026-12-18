@@ -203,6 +203,8 @@ export type Group = {
   is_system: boolean
   /** Mitglieder ohne zweiten Faktor können keinen Arbeitsplatz starten. */
   require_totp: boolean
+  /** Bekommt die Gruppe ein Gruppenlaufwerk? */
+  laufwerk?: boolean
   /** Verzeichnisgruppen, aus denen diese Gruppe Mitglieder bezieht. */
   ldap_gruppen: string[]
   /** Nach dem Speichern einer geänderten Kopplung: was der Abgleich ergab. */
@@ -660,6 +662,8 @@ export type GlobalSettings = {
   /** Ab welcher Größe ein geteilter Ordner Hinweise auslöst (GB, 0 = keine Grenze). */
   freigabe_gb: number
   freigabe_stufen: number[]
+  /** Gruppenlaufwerke für die ganze Anlage. */
+  gruppenlaufwerke: boolean
 }
 
 /** Ein Programm, wie es im Image gefunden wurde. */

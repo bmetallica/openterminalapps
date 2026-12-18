@@ -110,6 +110,7 @@ export default function App() {
   const [newsNeu, setNewsNeu] = useState(0)
   const [newsWichtig, setNewsWichtig] = useState(0)
   const [ordnerHinweis, setOrdnerHinweis] = useState<FreigabeHinweise | null>(null)
+  const [einstellungsZiel, setEinstellungsZiel] = useState<{ id: string; n: number } | undefined>()
   const newsKnopf = useRef<HTMLButtonElement>(null)
   const [dsgvo, setDsgvo] = useState(false)
   const [kiStatistik, setKiStatistik] = useState(false)
@@ -297,15 +298,11 @@ export default function App() {
   /* Von den Web-Anwendungen zu den erlaubten Zielen: Die Einstellungen laden
      erst, deshalb wird kurz nach dem Abschnitt gesucht, statt ihn blind
      anzuspringen. */
-  function zuDenZielen() {
+  function zuDenZielen() { zuEinstellung('erlaubte-ziele') }
+  /** Einen Abschnitt der Einstellungen öffnen: Settings wählt den Reiter. */
+  function zuEinstellung(id: string) {
+    setEinstellungsZiel((z) => ({ id, n: (z?.n ?? 0) + 1 }))
     setView('settings')
-    let versuche = 0
-    const suchen = () => {
-      const ziel = document.getElementById('erlaubte-ziele')
-      if (ziel) ziel.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      else if (++versuche < 20) setTimeout(suchen, 100)
-    }
-    setTimeout(suchen, 50)
   }
 
   const visible = NAV.filter((n) =>
@@ -452,18 +449,9 @@ export default function App() {
         {current === 'monitor' && <Monitor onToast={toast}
           darfTerminal={!!me && (me.is_admin || me.permissions.includes('arbeitsplatz.terminal'))} />}
         {current === 'software' && <Softwaremonitoring onToast={toast} />}
-        {current === 'kisicherheit' && <KiSicherheit onToast={toast} onEinstellungen={(abschnitt: string) => {
-          setView('settings')
-          let versuche = 0
-          const suchen = () => {
-            const ziel = document.getElementById(abschnitt)
-            if (ziel) ziel.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            else if (++versuche < 20) setTimeout(suchen, 100)
-          }
-          setTimeout(suchen, 50)
-        }} />}
+        {current === 'kisicherheit' && <KiSicherheit onToast={toast} onEinstellungen={zuEinstellung} />}
         {current === 'netz' && <Netz onToast={toast} />}
-        {current === 'settings' && <Settings onToast={toast} />}
+        {current === 'settings' && <Settings onToast={toast} abschnitt={einstellungsZiel} />}
         {current === 'account' && <Account me={me} onMe={setMe} onToast={toast} />}
         {current === 'erinnerungen' && gedaechtnis && <Erinnerungen ansicht={gedaechtnis} />}
         {current === 'help' && <Help onToast={toast} />}

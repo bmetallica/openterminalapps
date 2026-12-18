@@ -2786,4 +2786,19 @@ export const EN: Record<string, string> = {
   'In diesen Ordner darfst du nur lesen.': 'You may only read this folder.',
   '{name} ist gesperrt.': '{name} is locked.',
   'Einen Ordner „{name}“ hast du schon.': 'You already have a folder "{name}".',
+
+  // ------------------------------------- Einstellungen in Reitern
+  'Je Gruppe des Nutzers ein Ordner unter /mnt/gruppen und als „Gruppen" im Home. Alle Mitglieder sehen dasselbe. Nur, solange die Gruppenlaufwerke unter Einstellungen → Dateien und Platz eingeschaltet sind.': 'One folder per group of the user under /mnt/gruppen and as "Gruppen" in the home. All members see the same. Only while group drives are switched on under Settings → Files and space.',
+  'Ein gemeinsames Laufwerk für alle Mitglieder, im Browser unter Meine Ablage und im Arbeitsplatz unter ~/Gruppen. Aus: Die Mitglieder sehen es nicht mehr, die Dateien bleiben auf der Platte. Gilt nur, solange die Gruppenlaufwerke unter Einstellungen → Dateien und Platz eingeschaltet sind.': 'A shared drive for all members, in the browser under My files and in the workspace under ~/Gruppen. Off: members no longer see it, the files stay on disk. Only applies while group drives are switched on under Settings → Files and space.',
+  'Bereiche der Einstellungen': 'Settings sections',
+  'Ablagen': 'Shelves',
+  'Je Gruppe ein gemeinsames Laufwerk, im Browser unter Meine Ablage und im Arbeitsplatz unter ~/Gruppen. Welche Gruppen eines bekommen, steht in der jeweiligen Gruppe unter Nutzer → Gruppen; ob ein Workspace sie einhängt, in seinen Ressourcen.': 'One shared drive per group, in the browser under My files and in the workspace under ~/Gruppen. Which groups get one is set in each group under Users → Groups; whether a workspace mounts them, in its resources.',
+  'Abgeschaltet: Niemand sieht die Laufwerke im Browser, und neu gestartete Arbeitsplätze bekommen keine. Die Dateien bleiben auf der Platte und sind nach dem Einschalten wieder da.': 'Switched off: nobody sees the drives in the browser, and newly started workspaces get none. The files stay on disk and are back once switched on again.',
+  'Gruppenlaufwerke anbieten': 'Offer group drives',
+  'Für die ganze Anlage': 'For the whole installation',
+  'Gruppenlaufwerke eingeschaltet': 'Group drives switched on',
+  'Gruppenlaufwerke abgeschaltet': 'Group drives switched off',
+  'Dateien und Platz': 'Files and space',
+  'KI': 'AI',
+  'Protokoll und Löschen': 'Audit log and deletion',
 }

@@ -300,6 +300,8 @@ test:
 	@./scripts/test-news.sh
 	@# Geteilte Ordner: Rechte, und Ein-/Aushängen im laufenden Arbeitsplatz.
 	@./scripts/test-freigaben.sh
+	@# Gruppenlaufwerke für die Anlage und je Gruppe abschaltbar.
+	@./scripts/test-gruppenlaufwerke.sh
 	@# Zwei Root-Arbeitsplaetze gleichzeitig, Datenordner geteilt.
 	@./scripts/test-gemeinsame-daten.sh
 	@# IDE-AI gegen den KI-Server in OTA_TEST_KI_URL (Kapitel 28).

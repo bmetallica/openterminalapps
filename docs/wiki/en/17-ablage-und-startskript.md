@@ -218,10 +218,25 @@ can no longer change — and on a shared drive that is the normal case, not the 
 
 It is backed up with `make backup` together with the other content ([chapter 14](14-sicherung.md)).
 
-### Turning it off per workspace
+### Turning them off
 
-In the workspace editor under **Resources → Group drives**. The default is **on**. Off makes sense
-for workspaces that should deliberately be isolated.
+Three switches, all of which must be **on** for a drive to appear:
+
+| Switch | Where | Affects |
+|---|---|---|
+| **Offer group drives** | Settings → Files and space → Shelves | the whole installation |
+| **Group drive** | Users → Groups → edit group | this one group |
+| **Mount group drives** | workspace editor → Resources | this workspace |
+
+If one of them is off, nobody sees the drive in the browser (the API answers "does not exist"), and
+workspaces started afterwards do not get it. A running workspace keeps it until its next start, a
+root workspace until **Rebuild**; for the same reason as under
+[When a revocation takes effect](#when-a-revocation-takes-effect). **The files stay on disk** and
+are back unchanged once switched on again. Both switches in settings and group are recorded with
+their value in the audit log (`settings.gruppenlaufwerke`, `group.updated`).
+
+Turning them off makes sense when shared folders are to be used instead of group drives, or for
+groups that only bundle permissions and need no shared drive.
 
 ## Shared folders ✅
 
@@ -249,7 +264,7 @@ in a revoked folder lose access to it.
 
 ### Size
 
-Under **Settings → Space → Size per shared folder**: 1, 5 or 10 GB or no limit, default 5 GB. The
+Under **Settings → Files and space → Shelves → Size per shared folder**: 1, 5 or 10 GB or no limit, default 5 GB. The
 API measures every ten minutes. If a folder is above it, the owner sees a notice, and whoever may
 change settings sees a list with owner, folder and size on the dashboard, monitoring and settings.
 **Nothing is locked:** a folder that became read-only could not be tidied up either.

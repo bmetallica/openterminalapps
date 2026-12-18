@@ -95,7 +95,7 @@ there — bypassing the central sign-in and its second step. Found on the produc
   active/locked still work.
 
 **Local accounts** are no longer created through administration. Only the emergency account is local
-(`make admin`, Settings → Emergency account).
+(`make admin`, Settings → Sign-in → Emergency account).
 
 ## My account with the central sign-in ✅
 
@@ -116,7 +116,7 @@ it would not take effect at sign-in and would open a way around it.
 
 ## Connecting an Active Directory
 
-**Settings → Directory in Keycloak.**
+**Settings → Sign-in → Directory in Keycloak.**
 
 Enter address, base, service account, **Test connection**, save, **Sync now**. OTA writes the
 connection to Keycloak through the admin API; nobody has to open the Keycloak console.
@@ -335,7 +335,7 @@ admin removes them there.
 *Since 2026-10-08.* Whoever is signed in to OTA gets into a connected application **without a sign-in
 form** — as long as they are signed in to OTA, not just for half an hour.
 
-Before, two clocks ran side by side: OTA's own session (Settings → *Sign out after inactivity*, about
+Before, two clocks ran side by side: OTA's own session (Settings → *Sign-in → Sign out after inactivity*, about
 eight hours) and Keycloak's SSO session (default 30 minutes without contact). After sign-in you only
 work with OTA's cookie, Keycloak hears nothing any more. After half an hour you were still signed in
 to OTA, but Open WebUI showed the form.
@@ -373,7 +373,7 @@ password. If Keycloak does not answer, the account gets in locally and moves ove
 
 For accounts that do not sign in for a long time, there is the run by hand:
 
-**Settings → Migration.** It brings local accounts to Keycloak: name, email, groups and the role for
+**Settings → Sign-in → Migration.** It brings local accounts to Keycloak: name, email, groups and the role for
 the second step come along, the password is **newly assigned once** and must be changed at the first
 sign-in.
 

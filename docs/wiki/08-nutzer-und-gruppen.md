@@ -183,7 +183,7 @@ der Rechner". Beides gibt es **auch schon auf der Anmeldemaske**. Gewand und Spr
 Browser: Sie sind eine Frage des Arbeitsplatzes, nicht der Identität. Dieselbe Person am hellen
 Bildschirm im Büro und am dunklen zu Hause soll dafür nicht ihr Konto umstellen müssen. Die Sprache
 wird zusätzlich am Konto gemerkt; wer nie wählt, bekommt die Standardsprache der Anlage
-(Einstellungen → Sprache).
+(Einstellungen → Allgemein → Sprache).
 
 „Wie der Rechner" ist die Vorgabe und folgt dem Betriebssystem, auch wenn es abends von selbst
 umschaltet. Wer sich festlegt, überschreibt das dauerhaft.
@@ -256,6 +256,10 @@ Im Gruppen-Editor steht **„Zweiter Faktor ist Pflicht"**. Ist er an, gilt für
 Der Zwang lässt sich auch für die Systemgruppen setzen — gerade für sie: *„admins muss
 Zwei-Faktor haben"* ist der häufigste Wunsch.
 
+Ebenfalls im Gruppen-Editor: **„Gruppenlaufwerk"** (Vorgabe an). Aus heißt, die Gruppe bekommt
+kein gemeinsames Laufwerk; die Dateien bleiben auf der Platte. Gut für Gruppen, die nur Rechte
+bündeln ([Kapitel 17](17-ablage-und-startskript.md)).
+
 WebAuthn und Passkeys stehen ✅ zur Verfügung — als zweiter Faktor neben dem Einmalkennwort,
 nicht als Ersatz für das Passwort.
 
@@ -263,7 +267,7 @@ nicht als Ersatz für das Passwort.
 
 **Ein Weg, nicht zwei.** Ein Verzeichnis wird in **Keycloak** angebunden — dort liegt die
 Anmeldung, dort werden die Konten geführt, und OTA übernimmt sie und ordnet ihre Gruppen zu.
-Eingerichtet wird das aus OTAs Oberfläche heraus: **Verwaltung → Einstellungen → Anmeldung und
+Eingerichtet wird das aus OTAs Oberfläche heraus: **Verwaltung → Einstellungen → Anmeldung → Anmeldung und
 Verzeichnis**. Die Keycloak-Konsole braucht man dafür nicht.
 
 Wie das im Einzelnen geht, steht in [Kapitel 18](18-zentrale-anmeldung.md#ein-active-directory-anbinden).
@@ -443,7 +447,7 @@ unterliegen der DSGVO.
 
 ### Was mit den Daten eines gelöschten Kontos geschieht ✅
 
-*Seit dem 2026-11-25.* Unter **Einstellungen → Löschen von Konten**:
+*Seit dem 2026-11-25.* Unter **Einstellungen → Protokoll und Löschen → Löschen von Konten**:
 
 | Einstellung | Zuhause und Ablage | Sicherungen des Kontos |
 |---|---|---|

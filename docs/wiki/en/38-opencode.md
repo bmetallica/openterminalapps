@@ -22,7 +22,7 @@ What OTA takes care of:
 
 ## Turning it on
 
-Under **Settings → opencode**:
+Under **Settings → AI → opencode**:
 
 1. Under **IDE-AI** the AI server and at least one model must be entered. opencode uses the same,
    with context window and response length. IDE-AI itself does not have to be on for this.

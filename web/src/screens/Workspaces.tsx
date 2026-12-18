@@ -493,7 +493,7 @@ function Editor({ tpl, host, groups, images, netzprofile, onSaved, onClose, onTo
 
           <Field label={tr('Gruppenlaufwerke')}
             hint={draft.group_shelf
-              ? tr('Je Gruppe des Nutzers ein Ordner unter /mnt/gruppen und als „Gruppen" im Home. Alle Mitglieder sehen dasselbe.')
+              ? tr('Je Gruppe des Nutzers ein Ordner unter /mnt/gruppen und als „Gruppen" im Home. Alle Mitglieder sehen dasselbe. Nur, solange die Gruppenlaufwerke unter Einstellungen → Dateien und Platz eingeschaltet sind.')
               : tr('Ohne sie bleibt dieser Arbeitsplatz abgeschottet — auch von den Dateien der eigenen Gruppen.')}>
             <Toggle on={draft.group_shelf}
               name={tr('Gruppenlaufwerke einhängen')}

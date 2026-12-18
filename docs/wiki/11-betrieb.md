@@ -165,7 +165,7 @@ with SessionLocal() as db: print(audit.aufraeumen(db))"
 
 ### Eine Kopie an einen Syslog-Server ✅
 
-*Seit dem 2026-11-25.* Unter **Einstellungen → Protokoll an Syslog**. Jeder Eintrag im Protokoll
+*Seit dem 2026-11-25.* Unter **Einstellungen → Protokoll und Löschen → Protokoll an Syslog**. Jeder Eintrag im Protokoll
 geht dann **zusätzlich** an einen Syslog-Server. Wozu: Wer Zugriff auf die Datenbank hat, kann
 Einträge ändern oder löschen, auch über sich selbst. Eine Kopie an einem Ort, den die
 Administratoren von OTA nicht verwalten, macht das sichtbar (Rechenschaft, Art. 5 Abs. 2 DSGVO).
@@ -212,10 +212,19 @@ wo OTA sie speichert, Adressen. Damit gilt dort eine eigene Frist; sie gehört i
 
 ## Was unter „Einstellungen" steht ✅
 
-Fünf Dinge gelten für die ganze Anlage und nicht für eine Sitzung: die **Sprache** für alle, die
-nicht selbst umschalten, die **Anmeldefrist** und der **Platz** (beide unten in diesem Kapitel),
-das **Verzeichnis** ([Kapitel 8](08-nutzer-und-gruppen.md)) und die **Marke** — Name, Farbe und
-Zeichen der Anlage, [Kapitel 22](22-marke.md). Alles davon braucht das Recht `settings.manage`.
+Was dort steht, gilt für die ganze Anlage und nicht für eine Sitzung. Es braucht das Recht
+`settings.manage`. Seit dem 2026-12-18 ist die Seite in Reiter aufgeteilt; der zuletzt gewählte
+bleibt, bis der Browser-Tab geschlossen wird.
+
+| Reiter | Was darin steht |
+|---|---|
+| **Allgemein** | Standardsprache, Marke ([Kapitel 22](22-marke.md)) |
+| **Anmeldung** | Abmelden nach Untätigkeit (unten), Verzeichnis, Notfallkonto, Übernahme ([Kapitel 8](08-nutzer-und-gruppen.md), [Kapitel 18](18-zentrale-anmeldung.md)) |
+| **Dateien und Platz** | Gruppenlaufwerke an oder aus, Größe je geteiltem Ordner ([Kapitel 17](17-ablage-und-startskript.md)), Kontingent je Zuhause und Untergrenze für den Plattenplatz (unten) |
+| **Anwendungen** | erlaubte Ziele für Web-Anwendungen ([Kapitel 18](18-zentrale-anmeldung.md)), Erweiterungen ([Kapitel 39](39-erweiterungen.md)) |
+| **Git** | OTA-Git ([Kapitel 27](27-git.md)) |
+| **KI** | IDE-AI ([Kapitel 28](28-ide-ai.md)), opencode ([Kapitel 38](38-opencode.md)), KI-Sicherheit ([Kapitel 41](41-ki-sicherheit.md)) |
+| **Protokoll und Löschen** | Protokoll an Syslog (oben), Löschen von Konten ([Kapitel 8](08-nutzer-und-gruppen.md)) |
 
 ## News ✅
 
@@ -274,7 +283,7 @@ API: `GET /api/news`, `GET /api/news/ungelesen` (Punkt und Fahne), `POST /api/ne
 
 ## Sprache ✅
 
-**Verwaltung → Einstellungen → Sprache → Standardsprache.**
+**Verwaltung → Einstellungen → Allgemein → Sprache → Standardsprache.**
 
 OTA spricht Deutsch und Englisch. Jeder schaltet mit dem kleinen Umschalter **DE | EN** oben rechts
 um; die Wahl gilt in diesem Browser und wird am Konto gemerkt, damit sie an einem anderen Rechner
@@ -292,7 +301,7 @@ Prüfung als Erstes.
 
 ## Anmeldefrist ✅
 
-**Verwaltung → Einstellungen → Abmelden nach Untätigkeit.**
+**Verwaltung → Einstellungen → Anmeldung → Abmelden nach Untätigkeit.**
 
 Wie lange jemand angemeldet bleibt, ohne etwas zu tun. Der Regler kennt acht Stufen zwischen
 30 Minuten und 48 Stunden; ab Werk sind es acht Stunden — ein Arbeitstag, also einmal anmelden am
@@ -632,7 +641,7 @@ Beobachtenswert:
 
 ## Platz: Kontingent und Untergrenze ✅
 
-Unter **Verwaltung → Einstellungen → Platz** stehen zwei Zahlen:
+Unter **Verwaltung → Einstellungen → Dateien und Platz → Platz** stehen zwei Zahlen:
 
 | | Standard | Wirkung |
 |---|---|---|

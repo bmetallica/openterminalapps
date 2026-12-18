@@ -228,7 +228,7 @@ curl -sk https://ota.ki.firma.local/api/gibtsnicht -o /dev/null
 docker logs ota-traefik --tail 5 | grep gibtsnicht     # erste Spalte = Absender
 ```
 
-### Das Verzeichnis (Oberfläche → Einstellungen → Verzeichnis in Keycloak)
+### Das Verzeichnis (Oberfläche → Einstellungen → Anmeldung → Verzeichnis in Keycloak)
 
 ```
 Adresse       ldaps://<Name des LDAP-Servers>:636

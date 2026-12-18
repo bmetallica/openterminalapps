@@ -335,6 +335,7 @@ function GroupEditor({ group, permissions, onSaved, onClose, onToast }: {
   const [priority, setPriority] = useState(group?.priority ?? 100)
   const [perms, setPerms] = useState<string[]>(group?.permissions ?? [])
   const [requireTotp, setRequireTotp] = useState(group?.require_totp ?? false)
+  const [laufwerk, setLaufwerk] = useState(group?.laufwerk ?? true)
   const [ldap, setLdap] = useState<string[]>(group?.ldap_gruppen ?? [])
   const [ldapAngebot, setLdapAngebot] = useState<string[] | null>(null)
   const [vorschau, setVorschau] = useState<KopplungVorschau | null>(null)
@@ -366,7 +367,7 @@ function GroupEditor({ group, permissions, onSaved, onClose, onToast }: {
     try {
       const body = {
         name, description: null, priority, permissions: perms,
-        require_totp: requireTotp, ldap_gruppen: ldap,
+        require_totp: requireTotp, laufwerk, ldap_gruppen: ldap,
       }
       const r = isNew ? await api.createGroup(body) : await api.updateGroup(group.id, body)
       const nach = r.abgleich ? ` · ${abgleichSatz(r.abgleich)}` : ''
@@ -461,6 +462,11 @@ function GroupEditor({ group, permissions, onSaved, onClose, onToast }: {
         note={tr('Mitglieder ohne zweiten Faktor können keinen Arbeitsplatz starten, bis sie ihn unter „Mein Konto“ eingerichtet haben. Die Anmeldung selbst bleibt möglich — sonst käme niemand an die Einrichtung.')}
         ariaLabel={tr('Zweiter Faktor ist Pflicht')}
         onChange={setRequireTotp} />
+
+      <Toggle on={laufwerk} name={tr('Gruppenlaufwerk')}
+        note={tr('Ein gemeinsames Laufwerk für alle Mitglieder, im Browser unter Meine Ablage und im Arbeitsplatz unter ~/Gruppen. Aus: Die Mitglieder sehen es nicht mehr, die Dateien bleiben auf der Platte. Gilt nur, solange die Gruppenlaufwerke unter Einstellungen → Dateien und Platz eingeschaltet sind.')}
+        ariaLabel={tr('Gruppenlaufwerk')}
+        onChange={setLaufwerk} />
     </Drawer>
   )
 }

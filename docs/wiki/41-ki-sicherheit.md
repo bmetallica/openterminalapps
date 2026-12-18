@@ -70,8 +70,8 @@ Fehler). Ein langsamer KI-Server soll die Arbeit nicht anhalten.
 
 ## Einschalten
 
-Unter **Einstellungen → KI-Sicherheit**. Voraussetzung ist der KI-Durchgang (Einstellungen →
-IDE-AI → Durchgang). Es gilt sofort für alle Anfragen über den Durchgang, auch für Open WebUI,
+Unter **Einstellungen → KI → KI-Sicherheit**. Voraussetzung ist der KI-Durchgang (Einstellungen →
+KI → IDE-AI → Durchgang). Es gilt sofort für alle Anfragen über den Durchgang, auch für Open WebUI,
 sofern es über den Durchgang angebunden ist (`:8791`, [Kapitel 28](28-ide-ai.md)).
 
 1. Schalter **KI-Sicherheit** an. Stufe 1 und 2 sind vorausgewählt.
@@ -115,7 +115,7 @@ Im Menü **Sicherheit**, Bereich **KI-Durchgang: Prompt Injection**, für die Ve
 
 Ein Zähler sagt, *dass* etwas angeschlagen hat, aber nicht, *was*. Um einem Fall nachzugehen,
 etwa einen Fehlalarm zu erkennen oder die Datei zu finden, die einen Angriff enthielt, gibt es
-**Fallberichte**. Sie sind **ab Werk aus**: *Einstellungen → KI-Sicherheit → Fallberichte*.
+**Fallberichte**. Sie sind **ab Werk aus**: *Einstellungen → KI → KI-Sicherheit → Fallberichte*.
 
 **Was ein Fallbericht enthält:**
 
@@ -218,7 +218,7 @@ Bericht gelesen hat, muss sich auch später noch nachvollziehen lassen.
 
 | Beobachtung | Ursache |
 |---|---|
-| Die Seite zeigt keine geprüften Inhalte | KI-Sicherheit aus, Durchgang nicht aktiv, oder die Werkzeuge gehen nicht über den Durchgang (Einstellungen → IDE-AI) |
+| Die Seite zeigt keine geprüften Inhalte | KI-Sicherheit aus, Durchgang nicht aktiv, oder die Werkzeuge gehen nicht über den Durchgang (Einstellungen → KI → IDE-AI) |
 | Viele Fehler „Modell antwortete nicht rechtzeitig“ | Zeitlimit zu knapp oder KI-Server ausgelastet. Kleineres Modell, längeres Zeitlimit oder *nur Auffälliges* |
 | „Antwort des Modells nicht lesbar“ | Das Modell hält sich nicht an das JSON-Format. **Testen** zeigt die Antwort; ein anderes Modell wählen |
 | Ein Assistent bricht mit „OTA-Sicherheit: …“ ab | Betriebsart Sperren, und ein gelesener Inhalt fiel auf. Auf der Seite den Typ ansehen; bei einem Fehlalarm auf Warnen stellen |

@@ -22,7 +22,7 @@ Was OTA dabei übernimmt:
 
 ## Einschalten
 
-Unter **Einstellungen → opencode**:
+Unter **Einstellungen → KI → opencode**:
 
 1. Unter **IDE-AI** müssen der KI-Server und mindestens ein Modell eingetragen sein. opencode
    nutzt dieselben, mit Kontextfenster und Antwortlänge. IDE-AI selbst muss dafür nicht

@@ -64,7 +64,7 @@ cd plugin_ota-opencode
 docker compose up -d --build
 ```
 
-Dann in OTA unter **Einstellungen → Erweiterungen → Erweiterung koppeln**:
+Dann in OTA unter **Einstellungen → Anwendungen → Erweiterungen → Erweiterung koppeln**:
 
 1. Die **Adresse** eintragen, `http://ota-gedaechtnis:8080`, und den **Kopplungsschlüssel** aus
    `setup.sh`. Er steht auch in der `.env`.

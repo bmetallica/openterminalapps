@@ -98,7 +98,7 @@ der Produktivanlage.
   aktiv/gesperrt gehen trotzdem.
 
 **Lokale Konten** entstehen über die Verwaltung nicht mehr. Lokal ist nur das Notfallkonto
-(`make admin`, Einstellungen → Notfallkonto).
+(`make admin`, Einstellungen → Anmeldung → Notfallkonto).
 
 ## Mein Konto bei der zentralen Anmeldung ✅
 
@@ -119,7 +119,7 @@ dort gesetzt, wirkte es an der Anmeldung nicht und öffnete einen Weg an ihr vor
 
 ## Ein Active Directory anbinden
 
-**Einstellungen → Verzeichnis in Keycloak.**
+**Einstellungen → Anmeldung → Verzeichnis in Keycloak.**
 
 Adresse, Basis, Dienstkonto eintragen, **Verbindung testen**, speichern, **Jetzt abgleichen**. OTA
 schreibt die Anbindung über die Verwaltungsschnittstelle nach Keycloak; die Keycloak-Konsole muss
@@ -343,7 +343,7 @@ ein Admin ihn dort herausnimmt.
 *Seit dem 2026-10-08.* Wer in OTA angemeldet ist, kommt in eine angebundene Anwendung **ohne
 Anmeldemaske** — solange er in OTA angemeldet ist, nicht nur eine halbe Stunde lang.
 
-Vorher liefen zwei Uhren nebeneinander: OTAs eigene Sitzung (Einstellungen → *Abmelden nach
+Vorher liefen zwei Uhren nebeneinander: OTAs eigene Sitzung (Einstellungen → *Anmeldung → Abmelden nach
 Untätigkeit*, etwa acht Stunden) und Keycloaks SSO-Sitzung (Vorgabe 30 Minuten ohne Kontakt).
 Nach der Anmeldung arbeitet man nur noch mit OTAs Cookie, Keycloak hört nichts mehr. Nach einer
 halben Stunde war man in OTA noch angemeldet, aber Open WebUI zeigte die Maske.
@@ -383,7 +383,7 @@ Antwortet Keycloak nicht, kommt das Konto lokal herein und zieht beim nächsten 
 
 Für Konten, die sich lange nicht anmelden, gibt es den Lauf von Hand:
 
-**Einstellungen → Übernahme.** Sie holt lokale Konten nach Keycloak: Name, E-Mail, Gruppen und die
+**Einstellungen → Anmeldung → Übernahme.** Sie holt lokale Konten nach Keycloak: Name, E-Mail, Gruppen und die
 Rolle für die zweite Stufe wandern mit, das Passwort wird **einmalig neu** vergeben und muss beim
 ersten Anmelden gewechselt werden.
 

@@ -161,7 +161,7 @@ with SessionLocal() as db: print(audit.aufraeumen(db))"
 
 ### A copy to a syslog server ✅
 
-*Since 2026-11-25.* Under **Settings → Log to syslog**. Every entry in the audit log is then
+*Since 2026-11-25.* Under **Settings → Audit log and deletion → Log to syslog**. Every entry in the audit log is then
 **also** sent to a syslog server. Why: whoever has access to the database can change or delete
 entries, including about themselves. A copy in a place the OTA administrators do not manage makes
 that visible (accountability, Art. 5(2) GDPR).
@@ -207,11 +207,19 @@ there is one.
 
 ## What is under "Settings" ✅
 
-Five things apply to the whole installation and not to a session: the **language** for everyone who
-does not switch themselves, the **sign-in timeout** and **storage** (both further down in this
-chapter), the **directory** ([chapter 8](08-nutzer-und-gruppen.md)) and the **brand** — name,
-colour and logo of the installation, [chapter 22](22-marke.md). All of it needs the permission
-`settings.manage`.
+What is there applies to the whole installation and not to a session. It needs the permission
+`settings.manage`. Since 2026-12-18 the page is split into tabs; the last one chosen stays until the
+browser tab is closed.
+
+| Tab | What is in it |
+|---|---|
+| **General** | default language, brand ([chapter 22](22-marke.md)) |
+| **Sign-in** | sign out after inactivity (below), directory, emergency account, migration ([chapter 8](08-nutzer-und-gruppen.md), [chapter 18](18-zentrale-anmeldung.md)) |
+| **Files and space** | group drives on or off, size per shared folder ([chapter 17](17-ablage-und-startskript.md)), quota per home and lower limit for disk space (below) |
+| **Applications** | allowed targets for web applications ([chapter 18](18-zentrale-anmeldung.md)), extensions ([chapter 39](39-erweiterungen.md)) |
+| **Git** | OTA Git ([chapter 27](27-git.md)) |
+| **AI** | IDE-AI ([chapter 28](28-ide-ai.md)), opencode ([chapter 38](38-opencode.md)), AI security ([chapter 41](41-ki-sicherheit.md)) |
+| **Audit log and deletion** | log to syslog (above), deleting accounts ([chapter 8](08-nutzer-und-gruppen.md)) |
 
 ## News ✅
 
@@ -268,7 +276,7 @@ API: `GET /api/news`, `GET /api/news/ungelesen` (badge and flag), `POST /api/new
 
 ## Language ✅
 
-**Administration → Settings → Language → Default language.**
+**Administration → Settings → General → Language → Default language.**
 
 OTA speaks German and English. Everyone can switch with the small **DE | EN** switch at the top
 right; the choice applies in that browser and is remembered on the account, so that it applies again
@@ -285,7 +293,7 @@ same way as the interface (`web/src/lib/i18n.en.ts`). Whoever adds a text checks
 
 ## Sign-in timeout ✅
 
-**Administration → Settings → Sign out after inactivity.**
+**Administration → Settings → Sign-in → Sign out after inactivity.**
 
 How long someone stays signed in without doing anything. The slider has eight steps between 30
 minutes and 48 hours; by default it is eight hours — a working day, so signing in once in the
@@ -622,7 +630,7 @@ Worth watching:
 
 ## Storage: quota and lower limit ✅
 
-Under **Administration → Settings → Storage** there are two numbers:
+Under **Administration → Settings → Files and space → Space** there are two numbers:
 
 | | Default | Effect |
 |---|---|---|

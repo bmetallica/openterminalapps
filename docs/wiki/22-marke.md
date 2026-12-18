@@ -7,7 +7,7 @@ ob sich eine Anlage nach *unserem Werkzeug* anfühlt oder nach fremder Software:
 welche Farbe sie hat und welches Zeichen oben links steht. Genau diese drei lassen sich einstellen,
 und mehr nicht — ein Baukasten für Gestaltung soll das hier nicht werden.
 
-Zu finden unter **Einstellungen → Marke**. Es braucht das Recht `settings.manage`.
+Zu finden unter **Einstellungen → Allgemein → Marke**. Es braucht das Recht `settings.manage`.
 
 ## Was sich ändert
 
@@ -20,7 +20,7 @@ Zu finden unter **Einstellungen → Marke**. Es braucht das Recht `settings.mana
 Alles gilt sofort und für alle — es ist eine Einstellung der Anlage, keine des einzelnen Browsers.
 Genau andersherum als **Gewand** (dunkel/hell) und **Sprache**: Die liegen im Browser, weil sie zum
 Arbeitsplatz gehören und nicht zur Anlage. (Wer nie umschaltet, bekommt bei der Sprache die
-Standardsprache der Anlage, unter Einstellungen → Sprache.)
+Standardsprache der Anlage, unter Einstellungen → Allgemein → Sprache.)
 
 ## Das Zeichen
 

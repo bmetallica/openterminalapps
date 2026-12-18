@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CapacityFader, Field, Segmented } from '../components/controls'
+import { CapacityFader, Field, Segmented, Toggle } from '../components/controls'
 import { ApiError, api, type GlobalSettings } from '../lib/api'
 import { VORGABE, setzeMarke, useMarke } from '../lib/branding'
 import { idleLabel } from '../lib/format'
@@ -12,16 +12,63 @@ import { SyslogEinstellungen } from '../components/SyslogEinstellungen'
 import { ErweiterungenEinstellungen } from '../components/ErweiterungenEinstellungen'
 import { t, useLang, type Lang } from '../lib/i18n'
 
+/** Die Reiter, in dieser Reihenfolge. Was dazukommt, gehört in einen davon. */
+const REITER = [
+  { id: 'allgemein', name: 'Allgemein' },
+  { id: 'anmeldung', name: 'Anmeldung' },
+  { id: 'dateien', name: 'Dateien und Platz' },
+  { id: 'anwendungen', name: 'Anwendungen' },
+  { id: 'git', name: 'Git' },
+  { id: 'ki', name: 'KI' },
+  { id: 'protokoll', name: 'Protokoll und Löschen' },
+] as const
+type Reiter = typeof REITER[number]['id']
+
+/** Abschnitte, die von anderswo angesprungen werden, und ihr Reiter. */
+const ABSCHNITT: Record<string, Reiter> = {
+  'erlaubte-ziele': 'anwendungen', erweiterungen: 'anwendungen', git: 'git',
+  'ide-ai': 'ki', opencode: 'ki', 'ki-sicherheit': 'ki', syslog: 'protokoll',
+  'konto-loeschen': 'protokoll',
+}
+const MERKER = 'ota.einstellungen.reiter'
+
 /**
  * Was im laufenden Betrieb umstellbar ist.
  *
  * Alles hier gilt für die ganze Anlage, nicht für eine Session — deshalb ein
  * eigener Platz und kein Winkel in „Betrieb".
  */
-export function Settings({ onToast }: { onToast: (m: string, tone?: 'ok' | 'bad') => void }) {
+export function Settings({ onToast, abschnitt }: {
+  onToast: (m: string, tone?: 'ok' | 'bad') => void
+  /** Von anderswo angesprungen: der Reiter dazu, dann dorthin rollen. */
+  abschnitt?: { id: string; n: number }
+}) {
   useLang()
   const [data, setData] = useState<GlobalSettings | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
+  // Der zuletzt gewählte Reiter bleibt für diese Browsersitzung.
+  const [reiter, setReiter] = useState<Reiter>(() => {
+    const m = sessionStorage.getItem(MERKER)
+    return REITER.some((r) => r.id === m) ? m as Reiter : 'allgemein'
+  })
+  function waehlen(r: Reiter) {
+    setReiter(r)
+    sessionStorage.setItem(MERKER, r)
+  }
+
+  useEffect(() => {
+    if (!abschnitt || !ABSCHNITT[abschnitt.id]) return
+    waehlen(ABSCHNITT[abschnitt.id])
+    // Erst nach dem Zeichnen gibt es den Abschnitt; die Daten laden vielleicht noch.
+    let versuche = 0
+    const suchen = () => {
+      const ziel = document.getElementById(abschnitt.id)
+      if (ziel) ziel.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      else if (++versuche < 20) setTimeout(suchen, 100)
+    }
+    const uhr = setTimeout(suchen, 50)
+    return () => clearTimeout(uhr)
+  }, [abschnitt])
 
   useEffect(() => {
     api.settings().then(setData)
@@ -64,6 +111,17 @@ export function Settings({ onToast }: { onToast: (m: string, tone?: 'ok' | 'bad'
         </div>
       </header>
 
+      <div className="wb__tabs" role="tablist" aria-label={t('Bereiche der Einstellungen')}>
+        {REITER.map((r) => (
+          <button key={r.id} type="button" role="tab" aria-selected={reiter === r.id}
+            className={`wb__tab${reiter === r.id ? ' is-on' : ''}`} onClick={() => waehlen(r.id)}>
+            {t(r.name)}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel">
+      {reiter === 'allgemein' && (<>
       <div className="section__head">
         <span className="silk">{t('Sprache')}</span><span className="section__rule" />
       </div>
@@ -71,6 +129,15 @@ export function Settings({ onToast }: { onToast: (m: string, tone?: 'ok' | 'bad'
         <Standardsprache onToast={onToast} />
       </div>
 
+      <div className="section__head" style={{ marginTop: 30 }}>
+        <span className="silk">{t('Marke')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 620 }}>
+        <MarkeAendern onToast={onToast} />
+      </div>
+      </>)}
+
+      {reiter === 'anmeldung' && (<>
       <div className="section__head">
         <span className="silk">{t('Anmeldung')}</span><span className="section__rule" />
       </div>
@@ -94,7 +161,49 @@ export function Settings({ onToast }: { onToast: (m: string, tone?: 'ok' | 'bad'
         </p>
       </div>
 
-      <div className="section__head" style={{ marginTop: 26 }}>
+      <div className="section__head" style={{ marginTop: 30 }}>
+        <span className="silk">{t('Anmeldung und Verzeichnis')}</span>
+        <span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 620 }}>
+        <Directory onToast={onToast} />
+      </div>
+      </>)}
+
+      {reiter === 'dateien' && (<>
+      <div className="section__head">
+        <span className="silk">{t('Ablagen')}</span><span className="section__rule" />
+      </div>
+      <div className="panel" style={{ padding: '18px 20px', maxWidth: 620 }}>
+        <Field
+          label={t('Gruppenlaufwerke')}
+          hint={data.gruppenlaufwerke
+            ? t('Je Gruppe ein gemeinsames Laufwerk, im Browser unter Meine Ablage und im Arbeitsplatz unter ~/Gruppen. Welche Gruppen eines bekommen, steht in der jeweiligen Gruppe unter Nutzer → Gruppen; ob ein Workspace sie einhängt, in seinen Ressourcen.')
+            : t('Abgeschaltet: Niemand sieht die Laufwerke im Browser, und neu gestartete Arbeitsplätze bekommen keine. Die Dateien bleiben auf der Platte und sind nach dem Einschalten wieder da.')}>
+          <Toggle on={data.gruppenlaufwerke}
+            name={t('Gruppenlaufwerke anbieten')}
+            note={t('Für die ganze Anlage')}
+            onChange={(v) => void save({ gruppenlaufwerke: v },
+              v ? t('Gruppenlaufwerke eingeschaltet') : t('Gruppenlaufwerke abgeschaltet'))} />
+        </Field>
+        <Field
+          label={t('Größe je geteiltem Ordner')}
+          hint={t('Wird alle zehn Minuten gemessen. Liegt ein Ordner darüber, sehen der Besitzer und die Verwaltung einen Hinweis. Gesperrt wird nichts: Aufräumen muss möglich bleiben.')}>
+          <div className="chips" role="radiogroup" aria-label={t('Größe je geteiltem Ordner')}>
+            {(data.freigabe_stufen ?? [1, 5, 10, 0]).map((gb) => (
+              <button key={gb} type="button" role="radio" aria-checked={data.freigabe_gb === gb}
+                className={`chip${data.freigabe_gb === gb ? ' is-on' : ''}`}
+                onClick={() => void save({ freigabe_gb: gb },
+                  gb === 0 ? t('Geteilte Ordner ohne Grenze')
+                    : t('Geteilte Ordner: Hinweis ab {n} GB', { n: gb }))}>
+                {gb === 0 ? t('ohne Grenze') : `${gb} GB`}
+              </button>
+            ))}
+          </div>
+        </Field>
+      </div>
+
+      <div className="section__head" style={{ marginTop: 30 }}>
         <span className="silk">{t('Platz')}</span><span className="section__rule" />
       </div>
 
@@ -135,24 +244,67 @@ export function Settings({ onToast }: { onToast: (m: string, tone?: 'ok' | 'bad'
           {t('Beides wirkt beim Start einer Session, nicht beim Schreiben einer Datei. Es ist kein Dateisystem-Kontingent — wer schon drin ist, kann weiter schreiben.')}
         </p>
 
-        <Field
-          label={t('Größe je geteiltem Ordner')}
-          hint={t('Wird alle zehn Minuten gemessen. Liegt ein Ordner darüber, sehen der Besitzer und die Verwaltung einen Hinweis. Gesperrt wird nichts: Aufräumen muss möglich bleiben.')}>
-          <div className="chips" role="radiogroup" aria-label={t('Größe je geteiltem Ordner')}>
-            {(data.freigabe_stufen ?? [1, 5, 10, 0]).map((gb) => (
-              <button key={gb} type="button" role="radio" aria-checked={data.freigabe_gb === gb}
-                className={`chip${data.freigabe_gb === gb ? ' is-on' : ''}`}
-                onClick={() => void save({ freigabe_gb: gb },
-                  gb === 0 ? t('Geteilte Ordner ohne Grenze')
-                    : t('Geteilte Ordner: Hinweis ab {n} GB', { n: gb }))}>
-                {gb === 0 ? t('ohne Grenze') : `${gb} GB`}
-              </button>
-            ))}
-          </div>
-        </Field>
+      </div>
+      </>)}
+
+      {reiter === 'anwendungen' && (<>
+      <div className="section__head" id="erlaubte-ziele">
+        <span className="silk">{t('Anwendungen')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 620 }}>
+        <ErlaubteZiele ziele={data.app_origins}
+          speichern={(neu, note) => save({ app_origins: neu }, note)} />
       </div>
 
-      <div className="section__head" style={{ marginTop: 26 }} id="konto-loeschen">
+      <div className="section__head" style={{ marginTop: 30 }} id="erweiterungen">
+        <span className="silk">{t('Erweiterungen')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 760 }}>
+        <ErweiterungenEinstellungen onToast={onToast} />
+      </div>
+      </>)}
+
+      {reiter === 'git' && (<>
+      <div className="section__head" id="git">
+        <span className="silk">{t('Git')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 620 }}>
+        <GitEinstellungen onToast={onToast} />
+      </div>
+      </>)}
+
+      {reiter === 'ki' && (<>
+      <div className="section__head" id="ide-ai">
+        <span className="silk">{t('IDE-AI')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 760 }}>
+        <IdeAiEinstellungen onToast={onToast} />
+      </div>
+
+      <div className="section__head" style={{ marginTop: 30 }} id="opencode">
+        <span className="silk">{t('opencode')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 760 }}>
+        <OpencodeEinstellungen onToast={onToast} />
+      </div>
+
+      <div className="section__head" style={{ marginTop: 30 }} id="ki-sicherheit">
+        <span className="silk">{t('KI-Sicherheit')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 760 }}>
+        <KiSicherheitEinstellungen onToast={onToast} />
+      </div>
+      </>)}
+
+      {reiter === 'protokoll' && (<>
+      <div className="section__head" id="syslog">
+        <span className="silk">{t('Protokoll an Syslog')}</span><span className="section__rule" />
+      </div>
+      <div style={{ maxWidth: 760 }}>
+        <SyslogEinstellungen onToast={onToast} />
+      </div>
+
+      <div className="section__head" style={{ marginTop: 30 }} id="konto-loeschen">
         <span className="silk">{t('Löschen von Konten')}</span><span className="section__rule" />
       </div>
 
@@ -195,70 +347,8 @@ export function Settings({ onToast }: { onToast: (m: string, tone?: 'ok' | 'bad'
           {t('Gilt für Konten, die ab jetzt gelöscht werden. Das Konto in der zentralen Anmeldung und in OTA-Git wird weiterhin nur gesperrt. Open WebUI ist eine eigene Anwendung; dort bleibt das Konto, bis es jemand löscht.')}
         </p>
       </div>
+      </>)}
 
-      <div className="section__head" style={{ marginTop: 30 }} id="erlaubte-ziele">
-        <span className="silk">{t('Anwendungen')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 620 }}>
-        <ErlaubteZiele ziele={data.app_origins}
-          speichern={(neu, note) => save({ app_origins: neu }, note)} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }} id="git">
-        <span className="silk">{t('Git')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 620 }}>
-        <GitEinstellungen onToast={onToast} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }} id="ide-ai">
-        <span className="silk">{t('IDE-AI')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 760 }}>
-        <IdeAiEinstellungen onToast={onToast} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }} id="opencode">
-        <span className="silk">{t('opencode')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 760 }}>
-        <OpencodeEinstellungen onToast={onToast} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }} id="ki-sicherheit">
-        <span className="silk">{t('KI-Sicherheit')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 760 }}>
-        <KiSicherheitEinstellungen onToast={onToast} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }} id="syslog">
-        <span className="silk">{t('Protokoll an Syslog')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 760 }}>
-        <SyslogEinstellungen onToast={onToast} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }} id="erweiterungen">
-        <span className="silk">{t('Erweiterungen')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 760 }}>
-        <ErweiterungenEinstellungen onToast={onToast} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }}>
-        <span className="silk">{t('Marke')}</span><span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 620 }}>
-        <MarkeAendern onToast={onToast} />
-      </div>
-
-      <div className="section__head" style={{ marginTop: 30 }}>
-        <span className="silk">{t('Anmeldung und Verzeichnis')}</span>
-        <span className="section__rule" />
-      </div>
-      <div style={{ maxWidth: 620 }}>
-        <Directory onToast={onToast} />
       </div>
     </div>
   )

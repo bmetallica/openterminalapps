@@ -577,7 +577,8 @@ def create_group(
         raise HTTPException(status.HTTP_400_BAD_REQUEST,
                             f"Unbekannte Rechte: {', '.join(sorted(unknown))}")
 
-    group = Group(slug=slug, **body.model_dump(exclude={"ldap_gruppen"}))
+    group = Group(slug=slug, **body.model_dump(exclude={"ldap_gruppen", "laufwerk"}),
+                  laufwerk=body.laufwerk is not False)
     db.add(group)
     db.flush()
     if body.ldap_gruppen:
@@ -643,6 +644,9 @@ def update_group(
     # Der Zwang zum zweiten Faktor gilt auch fuer die Systemgruppen. Gerade
     # fuer sie: „admins muss Zwei-Faktor haben" ist der haeufigste Wunsch.
     group.require_totp = body.require_totp
+    laufwerk_vorher = group.laufwerk
+    if body.laufwerk is not None:
+        group.laufwerk = body.laufwerk
 
     gekoppelt_vorher = verzeichnis.gekoppelt_an(db, group)
     if body.ldap_gruppen is not None:
@@ -651,7 +655,8 @@ def update_group(
 
     audit.record(db, "group.updated", actor=actor, object_type="group",
                  object_id=group.slug, request=request,
-                 **({"ldap_gruppen": gekoppelt} if gekoppelt != gekoppelt_vorher else {}))
+                 **({"ldap_gruppen": gekoppelt} if gekoppelt != gekoppelt_vorher else {}),
+                 **({"laufwerk": group.laufwerk} if group.laufwerk != laufwerk_vorher else {}))
     db.commit()
     abgleich = _nach_kopplung(db, actor, request) if gekoppelt != gekoppelt_vorher else None
     db.refresh(group)
@@ -808,6 +813,7 @@ def read_settings(db: DbSession = Depends(get_db)) -> dict:
         "konto_daten_frist_tage": settings_store.konto_daten(db)["tage"],
         "freigabe_gb": settings_store.get(db, settings_store.FREIGABE_GB),
         "freigabe_stufen": list(settings_store.FREIGABE_STUFEN),
+        "gruppenlaufwerke": bool(settings_store.get(db, settings_store.GRUPPENLAUFWERKE)),
     }
 
 
@@ -877,6 +883,11 @@ def write_settings(
             raise HTTPException(status.HTTP_400_BAD_REQUEST,
                                 "Diese Größe ist nicht vorgesehen: 1, 5, 10 GB oder ohne Grenze.")
         settings_store.put(db, settings_store.FREIGABE_GB, body.freigabe_gb)
+
+    if body.gruppenlaufwerke is not None:
+        settings_store.put(db, settings_store.GRUPPENLAUFWERKE, body.gruppenlaufwerke)
+        audit.record(db, "settings.gruppenlaufwerke", actor=actor, object_type="settings",
+                     object_id="gruppenlaufwerke", request=request, an=body.gruppenlaufwerke)
 
     if body.konto_daten_loeschen is not None or body.konto_daten_frist_tage is not None:
         regel = settings_store.konto_daten(db)

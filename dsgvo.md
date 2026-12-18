@@ -268,7 +268,7 @@ Netzadressen, eigene Kachelnamen, die Freigaben seiner geteilten Ordner und sein
 geteilten Ordnern (Kaskade; die Ordner verschwinden sofort aus allen laufenden Arbeitsplätzen); **Root-Arbeitsplätze samt Docker-Daten**; alle Daten im
 **Gedächtnis**; Git-Tokens.
 
-**Je nach Einstellung** (*Einstellungen → Löschen von Konten*, seit 2026-11-25; Wiki Kapitel 08):
+**Je nach Einstellung** (*Einstellungen → Protokoll und Löschen → Löschen von Konten*, seit 2026-11-25; Wiki Kapitel 08):
 
 Die Dateien seiner geteilten Ordner behandelt OTA wie Zuhause und Ablage:
 
@@ -426,7 +426,7 @@ Administrator in einem Arbeitsplatz eingegeben hat. Die Container-Protokolle rot
 handhabbar.
 
 **Eine Kopie an einem getrennten Ort** gibt es seit 2026-11-25 auf Wunsch: Einstellungen →
-Protokoll an Syslog (Wiki Kapitel 11). Jeder Protokolleintrag geht zusätzlich an einen
+Protokoll und Löschen → Protokoll an Syslog (Wiki Kapitel 11). Jeder Protokolleintrag geht zusätzlich an einen
 Syslog-Server (RFC 5424, TCP, TLS oder UDP); was während eines Ausfalls anfällt, wird nachgeliefert.
 Ohne diese Kopie liegen die Protokolle nur auf demselben Host, und wer root auf dem Wirt hat, kann
 sie ändern.
@@ -453,7 +453,7 @@ dokumentieren, nicht hier:
 | 5 | **Verzeichnis von Verarbeitungstätigkeiten**: Einträge für OTA, KI-Statistik, Gedächtnis, Open WebUI |
 | 6 | **Interessenabwägung** für Protokoll, KI-Statistik und Softwaremonitoring dokumentieren (Abschnitt 3) |
 | 7 | **Protokollierung des KI-Servers** prüfen: Speichert er Anfragen oder Inhalte, wie lange, wer sieht sie? (Abschnitt 1) |
-| 8 | **Syslog-Server** anbinden (Einstellungen → Protokoll an Syslog), Frist und Zugriff dort festlegen (Abschnitt 10) |
+| 8 | **Syslog-Server** anbinden (Einstellungen → Protokoll und Löschen → Protokoll an Syslog), Frist und Zugriff dort festlegen (Abschnitt 10) |
 | 9 | **Verschlüsselung im Ruhezustand** bewerten (Abschnitt 8) |
 | 10 | **Open WebUI**, falls angebunden: die eigene Liste in Abschnitt 12.5 |
 | 11 | **Prüfkonten** in einer produktiven Anlage abschalten (Nachbemerkung) |

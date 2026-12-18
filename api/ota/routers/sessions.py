@@ -789,7 +789,10 @@ def _starten(body: SessionStartIn, request: Request, user: User,
             # zum naechsten Start (auth-roadmap.md). Im Browser wirkt der
             # Entzug sofort.
             "group_shelves": ([{"id": str(g.id), "name": g.name}
-                               for g in user.groups] if tpl.group_shelf else []),
+                               for g in user.groups if g.laufwerk]
+                              if tpl.group_shelf
+                              and settings_store.get(db, settings_store.GRUPPENLAUFWERKE)
+                              else []),
             # Geteilte Ordner, eigene und mit ihm geteilte (routers/freigaben.py).
             # Anders als die Gruppenlaufwerke hängt der Agent sie selbst ein,
             # damit sie sich im laufenden Container ändern lassen.

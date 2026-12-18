@@ -21,7 +21,7 @@ editors.
 
 ## Turning it on
 
-Under **Settings → IDE-AI**:
+Under **Settings → AI → IDE-AI**:
 
 1. Enter the **AI server address**, with `/v1`, e.g. `http://192.168.50.2:3000/v1` (vLLM) or
    `http://192.168.50.3:8080/v1` (llama.cpp). Without a path, OTA adds `/v1`.
@@ -157,7 +157,7 @@ must be able to reach the server (the workspaces go through its router).
 ### The AI gateway
 
 The gateway is a small service of its own, `ota-ki`. It runs in the firewall's network namespace
-and listens there on port 8790. It is turned on under **Settings → IDE-AI → AI gateway**.
+and listens there on port 8790. It is turned on under **Settings → AI → IDE-AI → AI gateway**.
 Then:
 
 - **Continue and opencode** talk to `http://ki.ota:8790/v1` instead of the server directly. The name
@@ -201,7 +201,7 @@ Without a group it applies to everyone.
 
 ### Usage statistics
 
-With the gateway on, **Settings → IDE-AI → Usage statistics** counts who talks to the AI how
+With the gateway on, **Settings → AI → IDE-AI → Usage statistics** counts who talks to the AI how
 often. It is shown in three places.
 
 **Operations → AI usage, without names.** What administrators see first, for a selectable period
@@ -323,7 +323,7 @@ same statistics, with the right person. It no longer knows the AI server's key.
    `sudo make update`. This publishes the entrance on the host and **restarts the router**:
    workspaces are briefly offline. The port must be free. `OTA_KI_EXTERN_BIND` limits the address
    it listens on (default: all). Without the port, everything stays as before.
-2. Under **Settings → IDE-AI → External services**, add a service, e.g. "Open WebUI". OTA shows
+2. Under **Settings → AI → IDE-AI → External services**, add a service, e.g. "Open WebUI". OTA shows
    the key **exactly once** and afterwards stores only its SHA-256. If it is lost: remove the
    service and add it again.
 3. In Open WebUI, under **Admin panel → Settings → Connections → OpenAI API**, enter the address
@@ -435,7 +435,7 @@ The settings page shows which versions are in the package source.
 | Open WebUI: "Unknown key" (401) | Key copied wrongly or service removed. Add the service again and enter the new key |
 | Open WebUI cannot reach `http://<host>:8791` | `OTA_KI_EXTERN_PORT` set in `deploy/.env` and `make update` run afterwards? `docker port ota-firewall` shows the port. A host firewall must let it through for Open WebUI's network |
 | Requests via Open WebUI "not attributable" | `ENABLE_FORWARD_USER_INFO_HEADERS=true` is missing on the container, or the e-mail in Open WebUI matches no OTA account |
-| No figures in AI usage | Statistics on? Gateway ready (Settings → IDE-AI)? The API collects every minute: `docker logs ota-api 2>&1 \| grep KI-Nutzung` |
+| No figures in AI usage | Statistics on? Gateway ready (Settings → AI → IDE-AI)? The API collects every minute: `docker logs ota-api 2>&1 \| grep KI-Nutzung` |
 
 Test suite: `scripts/test-ide-ai.sh`. It starts every template with a matching editor and asks the
 AI server from the workspace. The default is the llama.cpp server of the test installation; another

@@ -63,7 +63,7 @@ cd plugin_ota-opencode
 docker compose up -d --build
 ```
 
-Then in OTA under **Settings → Extensions → Pair an extension**:
+Then in OTA under **Settings → Applications → Extensions → Pair an extension**:
 
 1. Enter the **address**, `http://ota-gedaechtnis:8080`, and the **pairing key** from `setup.sh`.
    It is also in the `.env`.
