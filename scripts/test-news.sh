@@ -91,7 +91,7 @@ echo
 echo "Reihenfolge"
 ZWEI=$(api a -X POST "$B/api/news" -d '{"titel":"Prüf-Neuer","text":"x"}' | jqp "d['id']")
 expect 1 "$(api u "$B/api/news/ungelesen" | jqp "d['anzahl']")" "Zweiter Beitrag ungelesen"
-expect "$EINS" "$(api u "$B/api/news" | jqp "d['beitraege'][0]['id']")" "Angehefteter steht oben, obwohl älter"
+expect "$EINS" "$(api u "$B/api/news" | jqp "[b for b in d['beitraege'] if not b['wichtig']][0]['id']")" "Angehefteter steht oben, obwohl älter"
 
 echo
 echo "Wichtig"

@@ -277,9 +277,45 @@ einen Tippfehler behebt, schickt niemandem den Punkt noch einmal. Die Änderung 
 Gestalten darf es, ausführen nicht: Skripte, `on…`-Attribute, `javascript:`-Verweise, Formulare,
 Frames und `position` in `style` fallen weg. Anlegen, Ändern und Löschen stehen im Protokoll (Betrieb → Protokoll).
 
+### Umfragen ✅
+
+*Seit dem 2026-12-18.* Ein Beitrag kann eine Umfrage enthalten. Im Editor **Umfrage** einschalten:
+
+- **Umfragen-Tag**, zum Beispiel „Umfrage Dezember 2026“. Unter diesem Namen stehen die Ergebnisse.
+  Mehrere Beiträge mit demselben Tag, etwa eine Erinnerung, werden zusammen ausgewertet; das Feld
+  schlägt vorhandene Tags vor.
+- **Fragen**, beliebig viele (bis 50). Jede ist entweder **Antwortmöglichkeiten**, selbst
+  formuliert, wahlweise mit **Mehrere wählbar**, oder **Freitext**. Ja/Nein ist eine Frage mit den
+  Möglichkeiten „ja“ und „nein“, eine Schulnote eine mit „1“ bis „6“.
+- **Offen bis einschließlich** (optional) und **Geschlossen**: Danach nimmt die Umfrage keine
+  Antworten mehr an.
+
+Beantworten lässt sich eine Umfrage, sobald der Beitrag veröffentlicht ist. Jeder kann seine
+Antwort später **ändern** oder **zurückziehen**, solange die Umfrage offen ist. Gibt es schon
+Antworten, lassen sich Texte noch korrigieren, aber keine Fragen oder Möglichkeiten mehr
+hinzufügen, entfernen oder umstellen; sonst passten die Antworten nicht mehr zu den Fragen.
+
+**Ergebnisse** stehen im Reiter **Umfrageergebnisse**, den nur sieht, wer News schreiben darf:
+Tag wählen, dann je Umfrage und Frage der Anteil jeder Antwortmöglichkeit in Prozent der Antworten
+auf diese Frage, bei Freitexten alle Antworten. **Als CSV herunterladen** liefert alle Antworten
+eines Tags, eine Zeile je Teilnahme, ohne Namen und ohne Zeitpunkt. Wird der Beitrag gelöscht,
+bleiben die Ergebnisse; weg sind sie erst mit **Löschen** im Reiter Umfrageergebnisse. Export und
+Löschen stehen im Protokoll (`umfrage.exportiert`, `umfrage.geloescht`).
+
+**Anonym.** Bei den Antworten steht kein Konto, sondern nur ein Kennwert, den OTA aus Umfrage und
+Konto mit einem geheimen Schlüssel berechnet (`OTA_JWT_SECRET`, liegt nicht in der Datenbank). So
+findet OTA die eigene Antwort zum Ändern wieder, aber weder die Oberfläche noch die Datenbank allein
+verraten, wer was geantwortet hat. Ohne Zeitstempel und ohne Eintrag im Protokoll. Wer den Server
+samt Schlüssel in der Hand hat, könnte die Zuordnung nachrechnen; das ist der Preis dafür, dass sich
+Antworten ändern lassen. **Wird `OTA_JWT_SECRET` geändert**, findet niemand seine alte Antwort mehr,
+und eine neue Antwort zählt als weitere Teilnahme.
+
 API: `GET /api/news`, `GET /api/news/ungelesen` (Punkt und Fahne), `POST /api/news/gelesen`,
 `POST` und `DELETE /api/news/{id}/bestaetigt` (Kästchen „Gelesen“) für alle;
-`POST /api/news`, `PUT` und `DELETE /api/news/{id}` mit `settings.manage`.
+`PUT` und `DELETE /api/news/{id}/umfrage` (eigene Antwort) für alle;
+`POST /api/news`, `PUT` und `DELETE /api/news/{id}`, `GET /api/news/umfragen`,
+`GET /api/news/umfragen/ergebnisse?tag=…` (auch `.csv`) und `DELETE /api/news/umfragen/{id}` mit
+`settings.manage`.
 
 ## Sprache ✅
 

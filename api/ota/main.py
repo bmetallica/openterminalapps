@@ -25,7 +25,7 @@ from .routers import (
     ki_nutzung as ki_nutzung_router, ki_sicherheit as ki_sicherheit_router, syslog as syslog_router, dsgvo as dsgvo_router,
     datenschutz as datenschutz_router,
     erweiterungen as erweiterungen_router, templates,
-    news as news_router, freigaben as freigaben_router,
+    news as news_router, freigaben as freigaben_router, umfragen as umfragen_router,
 )
 
 log = logging.getLogger("ota")
@@ -630,6 +630,7 @@ app.include_router(datenschutz_router.router)
 app.include_router(syslog_router.router)
 app.include_router(opencode_router.router)
 app.include_router(erweiterungen_router.router)
+app.include_router(umfragen_router.router)
 app.include_router(news_router.router)
 app.include_router(freigaben_router.router)
 app.include_router(dsgvo_router.router)

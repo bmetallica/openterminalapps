@@ -220,6 +220,29 @@ aber darauf, dass jemand die Liste liest.**
   Der eigene Namensdienst schreibt Anfragen nicht mit. Direkte HTTPS-Verbindungen an den KI-Server
   reicht der Durchgang ungelesen durch.
 * **Keine Telemetrie nach aussen.**
+
+### 2.13 Umfragen in den News
+
+Seit dem 2026-12-18 kann die Verwaltung in einem News-Beitrag eine Umfrage stellen. Die Antworten
+werden **ohne Namen** gespeichert: Statt des Kontos steht bei jeder Antwort nur ein Kennwert, den
+OTA mit einem geheimen Schlüssel aus Umfrage und Konto berechnet. Der Schlüssel liegt nicht in der
+Datenbank. Damit kann jeder seine eigene Antwort später ändern oder zurückziehen, aber die
+Verwaltung sieht nur zusammengefasste Ergebnisse (Anteile in Prozent) und die Freitexte ohne Namen,
+auch im CSV-Export. Gespeichert werden weder Zeitpunkte noch Einträge im Protokoll, die sich
+danebenlegen ließen.
+
+Grenzen, die man kennen sollte:
+
+* Wer den Server samt Schlüssel vollständig in der Hand hat, könnte die Zuordnung technisch
+  nachrechnen. Die Antworten sind deshalb **pseudonym**, nicht im strengen Sinn anonym. Das ist der
+  Preis dafür, dass sich Antworten ändern lassen.
+* Ein **Freitext** kann seinen Verfasser verraten, etwa durch Inhalt oder Schreibstil. Das Formular
+  weist darauf hin.
+* Die Antworten bleiben, wenn ein Konto gelöscht wird; sie lassen sich ihm ja nicht mehr zuordnen.
+  Weg sind sie, wenn die Verwaltung die Umfrage löscht.
+* Eine Befragung von Beschäftigten über OTA kann je nach Inhalt **mitbestimmungspflichtig** sein
+  (§ 87 BetrVG, siehe Abschnitt 6). Das gilt für den Inhalt der Fragen, nicht für die Technik:
+  Vorher klären, was gefragt wird.
 * **Keycloaks Ereignisprotokoll ist aus** — keine zweite Protokollspur.
 * Im Browser liegen nur Gewand, Sprache und Marke.
 

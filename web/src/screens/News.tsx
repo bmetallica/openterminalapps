@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Toggle } from '../components/controls'
 import { ApiError, api, type NewsBeitrag, type NewsIn } from '../lib/api'
+import { UmfrageEditor, UmfrageFormular, Umfrageergebnisse, leereUmfrage } from '../components/Umfrage'
 import { renderMarkdown } from '../lib/markdown'
 import { getLang, t as tr, useLang } from '../lib/i18n'
 
@@ -17,7 +18,16 @@ import { getLang, t as tr, useLang } from '../lib/i18n'
    erst als gelesen, wenn jemand das Kästchen „Gelesen“ setzt; bis dahin zeigt
    die Seitenleiste die Fahne (components/WichtigFahne.tsx). */
 
-const LEER: NewsIn = { titel: '', text: '', angeheftet: false, wichtig: false, entwurf: false }
+const LEER: NewsIn = { titel: '', text: '', angeheftet: false, wichtig: false, entwurf: false, umfrage: null }
+
+/** Ein Beitrag, wie der Editor ihn braucht: die Umfrage ohne Antworten. */
+function zumEditor(b: NewsBeitrag): NewsIn {
+  const u = b.umfrage
+  return {
+    titel: b.titel, text: b.text, angeheftet: b.angeheftet, wichtig: b.wichtig, entwurf: b.entwurf,
+    umfrage: u ? { tag: u.tag, fragen: u.fragen, ende_am: u.ende_am, geschlossen: u.geschlossen } : null,
+  }
+}
 
 function datum(iso: string): string {
   return new Date(iso).toLocaleDateString(getLang() === 'de' ? 'de-DE' : 'en-GB', {
@@ -25,11 +35,13 @@ function datum(iso: string): string {
   })
 }
 
-function Editor({ start, onSave, onCancel, busy }: {
+function Editor({ start, onSave, onCancel, busy, antworten = 0 }: {
   start: NewsIn
   onSave: (b: NewsIn) => void
   onCancel: () => void
   busy: boolean
+  /** Wie viele schon an der Umfrage teilgenommen haben. */
+  antworten?: number
 }) {
   const [b, setB] = useState<NewsIn>(start)
   const [vorschau, setVorschau] = useState(false)
@@ -55,6 +67,17 @@ function Editor({ start, onSave, onCancel, busy }: {
           placeholder={tr('Text in Markdown: **fett**, *kursiv*, `Code`, ## Überschrift, - Liste, [Link](https://…), HTML wie <center>. Leerzeile = neuer Absatz')}
           onChange={(e) => setB({ ...b, text: e.target.value })} />
       )}
+      <div className="news__umfrage">
+        <Toggle on={!!b.umfrage} name={tr('Umfrage')}
+          note={antworten > 0 && b.umfrage
+            ? tr('Abschalten nimmt die Umfrage aus dem Beitrag; die {n} Antworten bleiben unter „Umfrageergebnisse“.', { n: antworten })
+            : tr('Fragen mit eigenen Antwortmöglichkeiten oder Freitext, anonym beantwortet.')}
+          onChange={(v) => setB({ ...b, umfrage: v ? (start.umfrage ?? leereUmfrage()) : null })} />
+        {b.umfrage && (
+          <UmfrageEditor wert={b.umfrage} gesperrt={antworten > 0 && !!start.umfrage}
+            onChange={(u) => setB({ ...b, umfrage: u })} />
+        )}
+      </div>
       <div className="news__schalter">
         <Toggle on={b.wichtig} name={tr('Wichtig')}
           note={tr('Steht immer oben, rot umrandet. Jeder bestätigt ihn mit „Gelesen“, bis dahin zeigt die Seitenleiste eine Fahne.')}
@@ -68,7 +91,8 @@ function Editor({ start, onSave, onCancel, busy }: {
       </div>
       <div className="news__knoepfe">
         <button className="btn btn--ghost" onClick={onCancel} disabled={busy}>{tr('Abbrechen')}</button>
-        <button className="btn btn--primary" disabled={busy || !b.titel.trim()} onClick={() => onSave(b)}>
+        <button className="btn btn--primary"
+          disabled={busy || !b.titel.trim() || (!!b.umfrage && !b.umfrage.tag.trim())} onClick={() => onSave(b)}>
           {b.entwurf ? tr('Entwurf speichern') : tr('Veröffentlichen')}
         </button>
       </div>
@@ -89,6 +113,7 @@ export function News({ onToast, onGelesen, onWichtig }: {
   const [bearbeiten, setBearbeiten] = useState<string | null>(null)
   const [loeschFrage, setLoeschFrage] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [reiter, setReiter] = useState<'beitraege' | 'umfragen'>('beitraege')
 
   async function laden() {
     try {
@@ -154,7 +179,7 @@ export function News({ onToast, onGelesen, onWichtig }: {
         <p className="silk" style={{ marginBottom: 6 }}>{tr('Neuigkeiten der Verwaltung')}</p>
         <h1 className="h-page">{tr('News')}</h1>
       </div>
-      {daten?.darf_schreiben && bearbeiten === null && (
+      {daten?.darf_schreiben && bearbeiten === null && reiter === 'beitraege' && (
         <button className="btn btn--primary" onClick={() => setBearbeiten('neu')}>{tr('Neuer Beitrag')}</button>
       )}
     </header>
@@ -176,6 +201,15 @@ export function News({ onToast, onGelesen, onWichtig }: {
   return (
     <div className="wrap news">
       {kopf}
+      {daten.darf_schreiben && (
+        <div className="wb__tabs" role="tablist" aria-label={tr('Bereiche der News')} style={{ marginTop: 0 }}>
+          {([['beitraege', tr('Beiträge')], ['umfragen', tr('Umfrageergebnisse')]] as const).map(([id, name]) => (
+            <button key={id} type="button" role="tab" aria-selected={reiter === id}
+              className={`wb__tab${reiter === id ? ' is-on' : ''}`} onClick={() => setReiter(id)}>{name}</button>
+          ))}
+        </div>
+      )}
+      {reiter === 'umfragen' && daten.darf_schreiben ? <Umfrageergebnisse onToast={onToast} /> : <>
       {bearbeiten === 'neu' && (
         <Editor start={LEER} busy={busy} onSave={(b) => void speichern(b)} onCancel={() => setBearbeiten(null)} />
       )}
@@ -192,7 +226,7 @@ export function News({ onToast, onGelesen, onWichtig }: {
       {daten.beitraege.map((b) => {
         if (bearbeiten === b.id) {
           return (
-            <Editor key={b.id} start={b} busy={busy}
+            <Editor key={b.id} start={zumEditor(b)} busy={busy} antworten={b.umfrage?.teilnahmen ?? 0}
               onSave={(x) => void speichern(x)} onCancel={() => setBearbeiten(null)} />
           )
         }
@@ -251,9 +285,24 @@ export function News({ onToast, onGelesen, onWichtig }: {
                 </span>
               </label>
             )}
+            {b.umfrage && !b.entwurf && (
+              <UmfrageFormular newsId={b.id} umfrage={b.umfrage} onToast={onToast}
+                onGeaendert={(meine) => setDaten((d) => d && {
+                  ...d,
+                  beitraege: d.beitraege.map((x) => x.id === b.id && x.umfrage
+                    ? { ...x, umfrage: { ...x.umfrage, meine,
+                        teilnahmen: x.umfrage.teilnahmen === undefined ? undefined
+                          : x.umfrage.teilnahmen + (meine && !x.umfrage.meine ? 1 : !meine && x.umfrage.meine ? -1 : 0) } }
+                    : x),
+                })} />
+            )}
+            {b.umfrage && b.entwurf && (
+              <p className="note-info" style={{ marginTop: 12 }}>{tr('Enthält eine Umfrage. Sie lässt sich beantworten, sobald der Beitrag veröffentlicht ist.')}</p>
+            )}
           </article>
         )
       })}
+      </>}
     </div>
   )
 }

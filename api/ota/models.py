@@ -1117,6 +1117,44 @@ class NewsBestaetigt(Base):
     am: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class Umfrage(Base):
+    """Eine Umfrage in einem News-Beitrag (Handbuch Kapitel 11, 2026-12-18).
+
+    `tag` fasst Umfragen für die Auswertung zusammen („Umfrage Dezember 2026“).
+    `fragen`: [{id, text, art: auswahl|freitext, optionen: [..], mehrfach}].
+    Wird der Beitrag gelöscht, bleibt die Umfrage mit ihren Ergebnissen
+    (news_id leer); weg ist sie erst, wenn die Verwaltung sie selbst löscht.
+    """
+
+    __tablename__ = "umfragen"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    news_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("news.id", ondelete="SET NULL"), unique=True, nullable=True)
+    tag: Mapped[str] = mapped_column(String(120), index=True)
+    titel: Mapped[str] = mapped_column(String(200), default="")
+    fragen: Mapped[list] = mapped_column(JSONB, default=list)
+    ende_am: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    geschlossen: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    angelegt_am: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class UmfrageAntwort(Base):
+    """Die Antworten eines Menschen auf eine Umfrage — **ohne Konto**.
+
+    `teilnehmer` ist ein HMAC aus Umfrage und Konto mit einem Schlüssel, der
+    nicht in der Datenbank liegt (routers/umfragen.py). So findet OTA die
+    eigene Antwort zum Bearbeiten wieder, aber aus der Tabelle allein lässt
+    sich niemandem eine Antwort zuordnen. Keine Zeitstempel: Sie ließen sich
+    mit dem Protokoll abgleichen.
+    """
+
+    __tablename__ = "umfrage_antworten"
+    umfrage_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("umfragen.id", ondelete="CASCADE"), primary_key=True)
+    teilnehmer: Mapped[str] = mapped_column(String(64), primary_key=True)
+    antworten: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
 class KiAnfrage(Base):
     """Eine Anfrage an einen KI-Server, gezählt vom Durchgang (ota-ki).
 

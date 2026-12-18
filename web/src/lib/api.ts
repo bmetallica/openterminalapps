@@ -968,8 +968,57 @@ export type NewsBeitrag = {
   erstellt_am: string
   geaendert_am: string
   veroeffentlicht_am: string | null
+  /** Eine Umfrage im Beitrag, sonst null. */
+  umfrage?: Umfrage | null
 }
-export type NewsIn = Pick<NewsBeitrag, 'titel' | 'text' | 'angeheftet' | 'wichtig' | 'entwurf'>
+export type NewsIn = Pick<NewsBeitrag, 'titel' | 'text' | 'angeheftet' | 'wichtig' | 'entwurf'> & {
+  umfrage?: UmfrageIn | null
+}
+
+/** Eine Frage einer Umfrage: eigene Antwortmöglichkeiten oder Freitext. */
+export type UmfrageFrage = {
+  id?: string
+  text: string
+  art: 'auswahl' | 'freitext'
+  optionen: string[]
+  mehrfach: boolean
+}
+export type UmfrageIn = {
+  tag: string
+  fragen: UmfrageFrage[]
+  ende_am: string | null
+  geschlossen: boolean
+}
+/** Je Frage: Nummern der gewählten Möglichkeiten oder der Freitext. */
+export type UmfrageAntworten = Record<string, number[] | string>
+export type Umfrage = UmfrageIn & {
+  id: string
+  offen: boolean
+  /** Die eigene Antwort, nur für den Menschen selbst. */
+  meine: UmfrageAntworten | null
+  /** Nur für die Verwaltung. */
+  teilnahmen?: number
+}
+export type UmfrageTag = { tag: string; umfragen: number; antworten: number }
+export type UmfrageErgebnis = {
+  tag: string
+  umfragen: {
+    id: string
+    titel: string
+    news_id: string | null
+    offen: boolean
+    teilnahmen: number
+    fragen: {
+      id: string
+      text: string
+      art: 'auswahl' | 'freitext'
+      mehrfach: boolean
+      beantwortet: number
+      optionen?: { text: string; anzahl: number; prozent: number }[]
+      texte?: string[]
+    }[]
+  }[]
+}
 
 /** Wie weit ein laufender Start ist (GET /sessions/fortschritt). */
 export type StartStand = {
@@ -1638,6 +1687,17 @@ export const api = {
   newsAendern: (id: string, b: NewsIn) =>
     call<NewsBeitrag>(`/news/${id}`, { method: 'PUT', body: JSON.stringify(b) }),
   newsLoeschen: (id: string) => call<{ status: string }>(`/news/${id}`, { method: 'DELETE' }),
+  umfrageAntworten: (newsId: string, antworten: UmfrageAntworten) =>
+    call<{ meine: UmfrageAntworten }>(`/news/${newsId}/umfrage`, {
+      method: 'PUT', body: JSON.stringify({ antworten }),
+    }),
+  umfrageZurueckziehen: (newsId: string) =>
+    call<{ meine: null }>(`/news/${newsId}/umfrage`, { method: 'DELETE' }),
+  umfrageTags: () => call<UmfrageTag[]>('/news/umfragen'),
+  umfrageErgebnisse: (tag: string) =>
+    call<UmfrageErgebnis>(`/news/umfragen/ergebnisse?tag=${encodeURIComponent(tag)}`),
+  umfrageLoeschen: (id: string) =>
+    call<{ status: string }>(`/news/umfragen/${id}`, { method: 'DELETE' }),
   auslastung: () => call<{ wirt: WirtAuslastung; arbeitsplaetze: Record<string, Auslastung> }>(
     '/admin/arbeitsplaetze/auslastung'),
   arbeitsplatzStarten: (id: string) =>

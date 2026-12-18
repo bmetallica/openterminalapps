@@ -270,9 +270,45 @@ typo does not send anyone the badge again. The change is shown under the date ("
 style, not execute: scripts, `on…` attributes, `javascript:` links, forms, frames and `position` in
 `style` are dropped. Creating, changing and deleting are logged (Operations → Log).
 
+### Surveys ✅
+
+*Since 2026-12-18.* A post can contain a survey. In the editor switch on **Survey**:
+
+- **Survey tag**, for example "Survey December 2026". The results are listed under this name.
+  Several posts with the same tag, such as a reminder, are evaluated together; the field suggests
+  existing tags.
+- **Questions**, as many as needed (up to 50). Each is either **Answer options**, worded by you,
+  optionally with **Multiple choice**, or **Free text**. Yes/no is a question with the options "yes"
+  and "no", a school grade one with "1" to "6".
+- **Open until and including** (optional) and **Closed**: after that the survey accepts no more
+  answers.
+
+A survey can be answered once the post is published. Everyone can **change** or **withdraw** their
+answer later while the survey is open. Once there are answers, texts can still be corrected, but
+questions or options can no longer be added, removed or reordered; otherwise the answers would no
+longer match the questions.
+
+**Results** are in the **Survey results** tab, which only those who may write news see: choose a
+tag, then per survey and question the share of each answer option in percent of the answers to that
+question, and for free texts all answers. **Download as CSV** returns all answers of a tag, one row
+per response, without names and without time. If the post is deleted, the results remain; they are
+only gone with **Delete** in the Survey results tab. Export and deletion are recorded in the audit
+log (`umfrage.exportiert`, `umfrage.geloescht`).
+
+**Anonymous.** The answers do not carry an account, only a value OTA computes from survey and
+account with a secret key (`OTA_JWT_SECRET`, not stored in the database). That way OTA finds a
+person's own answer again for changing it, but neither the interface nor the database alone reveals
+who answered what. No timestamps and no audit log entry. Whoever controls the server including the
+key could recompute the mapping; that is the price of answers being changeable. **If
+`OTA_JWT_SECRET` is changed**, nobody finds their old answer any more, and a new answer counts as an
+additional response.
+
 API: `GET /api/news`, `GET /api/news/ungelesen` (badge and flag), `POST /api/news/gelesen`,
 `POST` and `DELETE /api/news/{id}/bestaetigt` ("Read" checkbox) for everyone;
-`POST /api/news`, `PUT` and `DELETE /api/news/{id}` with `settings.manage`.
+`PUT` and `DELETE /api/news/{id}/umfrage` (own answer) for everyone;
+`POST /api/news`, `PUT` and `DELETE /api/news/{id}`, `GET /api/news/umfragen`,
+`GET /api/news/umfragen/ergebnisse?tag=…` (also `.csv`) and `DELETE /api/news/umfragen/{id}` with
+`settings.manage`.
 
 ## Language ✅
 

@@ -2054,3 +2054,40 @@ input[type="color"] {
 .ds-suche { display: flex; flex-direction: column; }
 .ds-treffer { list-style: none; margin: 4px 0 0; padding: 6px; min-width: 260px; display: grid; gap: 2px; background: var(--bay); border: 1px solid var(--edge-lit); border-radius: var(--r-ctl); box-shadow: var(--shadow-pop); }
 .ds-person { display: inline-flex; gap: 8px; align-items: center; font-size: 14px; }
+
+/* ============================================================
+   Umfragen in den News (components/Umfrage.tsx)
+   ============================================================ */
+.news__umfrage { margin: 14px 0 4px; padding-top: 12px; border-top: 1px solid var(--edge); }
+.umfrage-ed { margin-top: 12px; display: grid; gap: 12px; }
+.umfrage-ed__kopf { display: grid; gap: 6px; max-width: 480px; }
+.umfrage-ed__frage { padding: 12px 14px; border: 1px solid var(--edge); border-radius: var(--r-ctl); background: var(--bay); }
+.umfrage-ed__zeile { display: flex; align-items: center; gap: 8px; }
+.umfrage-ed__nr { color: var(--mute); min-width: 1.6em; font-weight: 600; }
+.umfrage-ed__optionen { display: grid; gap: 6px; margin: 10px 0 0 1.6em; }
+.umfrage-ed__punkt { color: var(--mute); width: 1em; text-align: center; }
+
+.umfrage { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--edge); border-radius: var(--r-ctl); background: var(--bay); }
+.umfrage__kopf { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.umfrage__frage { border: 0; padding: 0; margin: 12px 0 0; min-width: 0; }
+.umfrage__frage legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.umfrage__frage[disabled] { opacity: .85; }
+.umfrage__option { display: flex; align-items: center; gap: 9px; padding: 6px 10px; border-radius: var(--r-ctl); cursor: pointer; }
+.umfrage__option:hover { background: var(--bay-2); }
+.umfrage__option.is-on { background: var(--bay-2); }
+.umfrage__option input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); }
+.umfrage__fuss { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.umfrage__fuss .field__hint { max-width: 520px; margin: 0; }
+.umfrage__knoepfe { display: flex; align-items: center; gap: 8px; }
+
+.umfrage-erg__umfrage { padding: 20px 24px; margin-bottom: 14px; }
+.umfrage-erg__frage { padding: 14px 0; border-top: 1px solid var(--edge); }
+.umfrage-erg__frage h3 { font-size: 15px; font-weight: 600; margin: 0; }
+.umfrage-erg__balken { display: grid; gap: 7px; margin-top: 10px; }
+.umfrage-erg__zeile { display: grid; grid-template-columns: minmax(120px, 260px) 1fr auto; gap: 12px; align-items: center; }
+.umfrage-erg__text { overflow-wrap: anywhere; }
+.umfrage-erg__spur { height: 10px; border-radius: 5px; background: var(--bay-2); overflow: hidden; }
+.umfrage-erg__spur span { display: block; height: 100%; background: var(--accent); border-radius: 5px; }
+.umfrage-erg__wert { color: var(--label); min-width: 7em; text-align: right; }
+.umfrage-erg__texte { margin: 10px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+.umfrage-erg__texte li { white-space: pre-wrap; overflow-wrap: anywhere; }

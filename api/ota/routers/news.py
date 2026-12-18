@@ -30,6 +30,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session as DbSession
 
 from .. import audit
+from . import umfragen
 from ..db import get_db
 from ..deps import current_user, require_permission
 from ..models import NewsBeitrag, NewsBestaetigt, NewsGelesen, User
@@ -47,6 +48,9 @@ class NewsIn(BaseModel):
     angeheftet: bool = False
     wichtig: bool = False
     entwurf: bool = False
+    # Eine Umfrage im Beitrag (routers/umfragen.py). Fehlt sie, hat der
+    # Beitrag keine; eine mit Antworten bleibt dann für die Auswertung stehen.
+    umfrage: umfragen.UmfrageIn | None = None
 
 
 def _darf_schreiben(user: User) -> bool:
@@ -83,8 +87,10 @@ def liste(user: User = Depends(current_user), db: DbSession = Depends(get_db)) -
     )).all()
     bestaetigt = dict(db.execute(select(NewsBestaetigt.news_id, NewsBestaetigt.am)
                                  .where(NewsBestaetigt.user_id == user.id)).all())
+    verwaltung = _darf_schreiben(user)
     return {
-        "beitraege": [_out(b, bestaetigt.get(b.id)) for b in beitraege],
+        "beitraege": [{**_out(b, bestaetigt.get(b.id)),
+                       "umfrage": umfragen.zu_beitrag(db, b, user, verwaltung)} for b in beitraege],
         "gelesen_bis": _gelesen_bis(db, user).isoformat(),
         "darf_schreiben": _darf_schreiben(user),
     }
@@ -171,8 +177,11 @@ def anlegen(body: NewsIn, request: Request, user: User = Depends(schreiben),
                     erstellt_am=datetime.now(timezone.utc))
     _setzen(b, body)
     db.add(b)
+    db.flush()
+    umfragen.setzen(db, b, body.umfrage)
     audit.record(db, "news.created", actor=user, object_type="news", object_id=str(b.id),
-                 request=request, entwurf=body.entwurf, wichtig=body.wichtig)
+                 request=request, entwurf=body.entwurf, wichtig=body.wichtig,
+                 **({"umfrage": body.umfrage.tag} if body.umfrage else {}))
     db.commit()
     return _out(b)
 
@@ -189,6 +198,7 @@ def aendern(news_id: uuid.UUID, body: NewsIn, request: Request,
             user: User = Depends(schreiben), db: DbSession = Depends(get_db)) -> dict:
     b = _laden(db, news_id)
     _setzen(b, body)
+    umfragen.setzen(db, b, body.umfrage)
     audit.record(db, "news.updated", actor=user, object_type="news", object_id=str(b.id),
                  request=request, entwurf=body.entwurf, wichtig=body.wichtig)
     db.commit()

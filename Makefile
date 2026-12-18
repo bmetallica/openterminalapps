@@ -298,6 +298,8 @@ test:
 	@./scripts/test-duplizieren.sh
 	@# News: Rechte, Entwürfe, Zähler für die Seitenleiste.
 	@./scripts/test-news.sh
+	@# Umfragen in den News: anonym, bearbeitbar, Ergebnisse nur für die Verwaltung.
+	@./scripts/test-umfragen.sh
 	@# Geteilte Ordner: Rechte, und Ein-/Aushängen im laufenden Arbeitsplatz.
 	@./scripts/test-freigaben.sh
 	@# Gruppenlaufwerke für die Anlage und je Gruppe abschaltbar.
