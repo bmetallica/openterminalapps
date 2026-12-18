@@ -3,8 +3,9 @@
 Ob das überhaupt geschieht und nach welcher Frist, entscheidet die Verwaltung
 (Einstellungen → Löschen von Konten). Hier steht nur das Wie:
 
-1. Beim Löschen des Kontos wandern `profiles/<kennung>` und
-   `userfiles/<kennung>` in den Papierkorb ihrer Wurzel (`.geloescht/`).
+1. Beim Löschen des Kontos wandern `profiles/<kennung>`,
+   `userfiles/<kennung>` und `sharefiles/<kennung>` (seine geteilten Ordner)
+   in den Papierkorb ihrer Wurzel (`.geloescht/`).
    Daneben liegt eine kleine Datei mit Zeitpunkt und Anmeldenamen. Die
    Verweise unter dem Namen verschwinden sofort; sonst zeigte
    `profiles/anna` ins Leere oder, schlimmer, auf ein neues Konto.
@@ -39,7 +40,9 @@ TAG = 86400
 
 def _wurzeln() -> list[Path]:
     return [Path(os.environ.get("OTA_PROFILES_ROOT", "/srv/ota/profiles")),
-            Path(os.environ.get("OTA_USERFILES_ROOT", "/srv/ota/userfiles"))]
+            Path(os.environ.get("OTA_USERFILES_ROOT", "/srv/ota/userfiles")),
+            # Die geteilten Ordner, die das Konto angelegt hat (freigaben.py).
+            Path(os.environ.get("OTA_SHAREFILES_ROOT", "/srv/ota/sharefiles"))]
 
 
 def _kennung(text: str) -> str:
@@ -188,7 +191,7 @@ def verzeichnis(kennung: str) -> dict:
     kennung = _kennung(kennung)
     eintraege: list[dict] = []
     gekuerzt = False
-    for bereich, wurzel in zip(("zuhause", "ablage"), _wurzeln()):
+    for bereich, wurzel in zip(("zuhause", "ablage", "geteilte_ordner"), _wurzeln()):
         basis = wurzel / kennung
         if not basis.is_dir() or basis.is_symlink():
             continue

@@ -328,6 +328,10 @@ services:
       # aber fuer alle Mitglieder dieselben Dateien. Benannt nach der Kennung
       # der Gruppe, nicht nach ihrem Namen — der laesst sich aendern.
       OTA_GROUPFILES_ROOT: "${OTA_GROUPFILES_ROOT:-/srv/ota/groupfiles}"
+      # Geteilte Ordner: je Besitzer und Ordner ein Verzeichnis (Kennungen).
+      # Eingehaengt wird nicht von Docker, sondern vom Agent selbst, damit es
+      # im laufenden Container sofort wirkt (agent/otaagent/freigaben.py).
+      OTA_SHAREFILES_ROOT: "${OTA_SHAREFILES_ROOT:-/srv/ota/sharefiles}"
       # Skeleton-Profile je Workspace: womit ein Zuhause anfaengt.
       OTA_SKELETON_ROOT: "${OTA_SKELETON_ROOT:-/srv/ota/skeletons}"
       # Wohin der Browser für den WebRTC-Medienstrom greift, wenn eine
@@ -414,6 +418,7 @@ services:
       - ${OTA_SHARED_ROOT:-/srv/ota/shared}:${OTA_SHARED_ROOT:-/srv/ota/shared}
       - ${OTA_USERFILES_ROOT:-/srv/ota/userfiles}:${OTA_USERFILES_ROOT:-/srv/ota/userfiles}
       - ${OTA_GROUPFILES_ROOT:-/srv/ota/groupfiles}:${OTA_GROUPFILES_ROOT:-/srv/ota/groupfiles}
+      - ${OTA_SHAREFILES_ROOT:-/srv/ota/sharefiles}:${OTA_SHAREFILES_ROOT:-/srv/ota/sharefiles}
       - ${OTA_SKELETON_ROOT:-/srv/ota/skeletons}:${OTA_SKELETON_ROOT:-/srv/ota/skeletons}
       # Ein einziges Wurzelverzeichnis für alle Sicherungen. Genau deshalb
       # lässt es sich später ohne Änderung an OTA durch einen NFS-Mount

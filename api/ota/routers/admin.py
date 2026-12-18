@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session as DbSession
 from .. import agent_client, audit, erweiterungen, git, keycloak, konto_daten, verknuepfen, verzeichnis
 import os
 import re
+from . import freigaben as geteilte_ordner
 from ..db import get_db
 from ..deps import current_user, require_permission
 from ..models import (
@@ -489,6 +490,8 @@ def delete_user(
             gesperrt = " Achtung: In der zentralen Anmeldung liess es sich nicht sperren."
     git.vor_dem_loeschen(db, user)
     erweiterungen.vor_dem_loeschen(db, user)
+    # Wer seine geteilten Ordner eingehängt hat, verliert sie jetzt.
+    empfaenger = geteilte_ordner.vor_kontoloeschung(db, user)
     db.delete(user)
     audit.record(db, "user.deleted", actor=actor, object_type="user",
                  object_id=name, request=request)
@@ -496,6 +499,7 @@ def delete_user(
     # Zuhause und Ablage: je nach Einstellung behalten, in den Papierkorb oder
     # sofort weg (konto_daten.py).
     daten = konto_daten.nach_dem_loeschen(db, kennung, name, actor)
+    geteilte_ordner.abgleichen(db, empfaenger)
     return {"status": f"{name} gelöscht.{gesperrt}{daten}"}
 
 
@@ -802,6 +806,8 @@ def read_settings(db: DbSession = Depends(get_db)) -> dict:
         "ohne_gruppe_hinweis": settings_store.get(db, settings_store.OHNE_GRUPPE_HINWEIS),
         "konto_daten_loeschen": settings_store.konto_daten(db)["an"],
         "konto_daten_frist_tage": settings_store.konto_daten(db)["tage"],
+        "freigabe_gb": settings_store.get(db, settings_store.FREIGABE_GB),
+        "freigabe_stufen": list(settings_store.FREIGABE_STUFEN),
     }
 
 
@@ -865,6 +871,12 @@ def write_settings(
             raise HTTPException(status.HTTP_400_BAD_REQUEST,
                                 "Eine Untergrenze zwischen 0 und 10000 GB, bitte.")
         settings_store.put(db, settings_store.DISK_FLOOR_GB, body.disk_floor_gb)
+
+    if body.freigabe_gb is not None:
+        if body.freigabe_gb not in settings_store.FREIGABE_STUFEN:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST,
+                                "Diese Größe ist nicht vorgesehen: 1, 5, 10 GB oder ohne Grenze.")
+        settings_store.put(db, settings_store.FREIGABE_GB, body.freigabe_gb)
 
     if body.konto_daten_loeschen is not None or body.konto_daten_frist_tage is not None:
         regel = settings_store.konto_daten(db)

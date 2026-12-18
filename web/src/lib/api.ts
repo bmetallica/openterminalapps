@@ -50,6 +50,39 @@ export type GroupDrive = {
   name: string
 }
 
+/** Ein Konto, mit dem sich ein Ordner teilen lässt. */
+export type Person = { id: string; username: string; anzeigename: string }
+
+/** Ein geteilter Ordner (Kapitel 31): eigener oder mit mir geteilter. */
+export type GeteilterOrdner = {
+  id: string
+  name: string
+  /** Wo er im Arbeitsplatz liegt: /mnt/shares/<besitzer>/<name>. */
+  pfad: string
+  besitzer: Person
+  eigen: boolean
+  schreiben: boolean
+  groesse: number
+  gemessen_am: string | null
+  ueber_grenze: boolean
+  /** Nur bei eigenen. */
+  empfaenger?: (Person & { schreiben: boolean })[]
+}
+
+export type FreigabenListe = {
+  meine: GeteilterOrdner[]
+  mit_mir: GeteilterOrdner[]
+  /** 0: keine Grenze. */
+  grenze_bytes: number
+}
+
+export type FreigabeHinweise = {
+  grenze_bytes: number
+  eigene: { id: string; name: string; groesse: number }[]
+  /** Nur für die Verwaltung gefüllt. */
+  verwaltung: { name: string; besitzer: string; groesse: number }[]
+}
+
 export type Template = {
   id: string
   slug: string
@@ -96,6 +129,8 @@ export type Template = {
   skeleton_enforce: string[]
   user_shelf: boolean
   group_shelf: boolean
+  /** Geteilte Ordner unter /mnt/shares einhängen. */
+  share_shelf?: boolean
   /** OTA-Git im Arbeitsplatz vorkonfigurieren (Kapitel 27). */
   git_vorkonfig?: boolean
   env: Record<string, string>
@@ -622,6 +657,9 @@ export type GlobalSettings = {
   /** Zuhause und Ablage gelöschter Konten löschen, nach so vielen Tagen (0 = sofort). */
   konto_daten_loeschen: boolean
   konto_daten_frist_tage: number
+  /** Ab welcher Größe ein geteilter Ordner Hinweise auslöst (GB, 0 = keine Grenze). */
+  freigabe_gb: number
+  freigabe_stufen: number[]
 }
 
 /** Ein Programm, wie es im Image gefunden wurde. */
@@ -1358,6 +1396,39 @@ export const api = {
   groupRemove: (gid: string, path: string) =>
     call<{ status: string }>(
       `/groupfiles/${gid}?path=${encodeURIComponent(path)}`, { method: 'DELETE' }),
+
+  // Geteilte Ordner. Wer hineindarf, prüft die API bei jedem Aufruf.
+  freigaben: () => call<FreigabenListe>('/freigaben'),
+  freigabeHinweise: () => call<FreigabeHinweise>('/freigaben/hinweise'),
+  freigabePersonen: (q: string) =>
+    call<Person[]>(`/freigaben/personen?q=${encodeURIComponent(q)}`),
+  freigabeAnlegen: (name: string) =>
+    call<GeteilterOrdner>('/freigaben', { method: 'POST', body: JSON.stringify({ name }) }),
+  freigabeUmbenennen: (id: string, name: string) =>
+    call<GeteilterOrdner>(`/freigaben/${id}`, { method: 'PATCH', body: JSON.stringify({ name }) }),
+  freigabeTeilen: (id: string, empfaenger: { user_id: string; schreiben: boolean }[]) =>
+    call<GeteilterOrdner>(`/freigaben/${id}/empfaenger`, {
+      method: 'PUT', body: JSON.stringify(empfaenger),
+    }),
+  freigabeLoeschen: (id: string) =>
+    call<{ status: string }>(`/freigaben/${id}`, { method: 'DELETE' }),
+  freigabeVerlassen: (id: string) =>
+    call<{ status: string }>(`/freigaben/${id}/mich`, { method: 'DELETE' }),
+  freigabeList: (id: string, path = '') =>
+    call<SharedListing>(`/freigaben/${id}/dateien?path=${encodeURIComponent(path)}`),
+  freigabeUpload: (id: string, path: string, file: File) => {
+    const body = new FormData()
+    body.append('file', file)
+    return call<{ name: string; size_bytes: number }>(
+      `/freigaben/${id}/hochladen?path=${encodeURIComponent(path)}`, { method: 'POST', body })
+  },
+  freigabeMkdir: (id: string, path: string, name: string) =>
+    call<{ name: string }>(`/freigaben/${id}/ordner`, {
+      method: 'POST', body: JSON.stringify({ path, name }),
+    }),
+  freigabeRemove: (id: string, path: string) =>
+    call<{ status: string }>(
+      `/freigaben/${id}/dateien?path=${encodeURIComponent(path)}`, { method: 'DELETE' }),
 
   webApps: () => call<WebApp[]>('/webapps'),
   addWebApp: (b: WebAppIn) =>

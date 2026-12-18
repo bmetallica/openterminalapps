@@ -128,6 +128,12 @@ REPO_ALTER_ROT = "repo.alter_rot"
 KONTO_DATEN = "konto.daten_loeschen"
 KONTO_DATEN_TAGE_MAX = 365
 
+# Wie groß ein geteilter Ordner werden soll, in GB; 0 = ohne Grenze. Gemessen,
+# nicht erzwungen: Darüber gibt es Hinweise für Besitzer und Verwaltung, aber
+# keine Sperre — aufräumen muss möglich bleiben (routers/freigaben.py).
+FREIGABE_GB = "freigaben.max_gb"
+FREIGABE_STUFEN = (1, 5, 10, 0)
+
 DEFAULTS: dict[str, Any] = {
     # Acht Stunden: ein Arbeitstag. Wer morgens kommt, meldet sich einmal an.
     AUTH_IDLE_MINUTES: 480,
@@ -162,6 +168,7 @@ DEFAULTS: dict[str, Any] = {
     REPO_ALTER_GELB: 7,
     REPO_ALTER_ROT: 30,
     KONTO_DATEN: {"an": False, "tage": 30},
+    FREIGABE_GB: 5,
 }
 
 _cache: dict[str, tuple[float, Any]] = {}

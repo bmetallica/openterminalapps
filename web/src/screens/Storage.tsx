@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { ApiError, api, type GroupDrive, type SharedListing } from '../lib/api'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ApiError, api, type GeteilterOrdner, type GroupDrive, type SharedListing } from '../lib/api'
 import { ago } from '../lib/format'
 import { t as tr, useLang } from '../lib/i18n'
 
@@ -27,10 +27,13 @@ import { t as tr, useLang } from '../lib/i18n'
  */
 export type Shelf = 'gemeinsam' | 'eigen'
 
-export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
+export function Storage({ onToast, canWrite, shelf = 'gemeinsam', ordner, onZurueck }: {
   onToast: (m: string, tone?: 'ok' | 'bad') => void
   canWrite: boolean
   shelf?: Shelf
+  /** Ein geteilter Ordner statt einer Ablage (Freigaben.tsx). */
+  ordner?: GeteilterOrdner
+  onZurueck?: () => void
 }) {
   const eigen = shelf === 'eigen'
   useLang()
@@ -39,20 +42,24 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
   const [laufwerk, setLaufwerk] = useState('')
   const [gruppen, setGruppen] = useState<GroupDrive[]>([])
   const gruppe = gruppen.find((g) => g.id === laufwerk)
+  const o = ordner
 
-  const holen = laufwerk
+  // Fest je Ordner bzw. Laufwerk: Eine neue Funktion bei jedem Zeichnen hiesse
+  // eine neue `load` und damit bei jedem Zeichnen ein neues Laden.
+  const oid = o?.id
+  const holen = useMemo(() => oid ? (p: string) => api.freigabeList(oid, p) : laufwerk
     ? (p: string) => api.groupList(laufwerk, p)
-    : eigen ? api.filesList : api.sharedList
-  const legen = laufwerk
+    : eigen ? api.filesList : api.sharedList, [oid, laufwerk, eigen])
+  const legen = o ? (p: string, f: File) => api.freigabeUpload(o.id, p, f) : laufwerk
     ? (p: string, f: File) => api.groupUpload(laufwerk, p, f)
     : eigen ? api.filesUpload : api.sharedUpload
-  const ordnen = laufwerk
+  const ordnen = o ? (p: string, n: string) => api.freigabeMkdir(o.id, p, n) : laufwerk
     ? (p: string, n: string) => api.groupMkdir(laufwerk, p, n)
     : eigen ? api.filesMkdir : api.sharedMkdir
-  const werfen = laufwerk
+  const werfen = o ? (p: string) => api.freigabeRemove(o.id, p) : laufwerk
     ? (p: string) => api.groupRemove(laufwerk, p)
     : eigen ? api.filesRemove : api.sharedRemove
-  const quelle = laufwerk
+  const quelle = o ? `/api/freigaben/${o.id}/datei` : laufwerk
     ? `/api/groupfiles/${laufwerk}/file`
     : eigen ? '/api/files/file' : '/api/shared/file'
 
@@ -77,7 +84,7 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
   useEffect(() => {
     // Nur in der eigenen Ansicht. Die gemeinsame Ablage ist die der
     // Verwaltung; Gruppenlaufwerke gehören dort nicht dazwischen.
-    if (!eigen) return
+    if (!eigen || o) return
     api.myGroupDrives().then(setGruppen).catch(() => setGruppen([]))
   }, [eigen])
 
@@ -149,12 +156,18 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
 
       <header className="topbar">
         <div>
+          {onZurueck && (
+            <button type="button" className="wb__up" style={{ marginBottom: 8 }} onClick={onZurueck}>
+              ← {tr('Geteilte Ordner')}
+            </button>
+          )}
           <p className="silk" style={{ marginBottom: 6 }}>
-            {gruppe ? tr('Gemeinsam im Team')
+            {o ? (o.eigen ? tr('Dein geteilter Ordner') : tr('Geteilt von {name}', { name: o.besitzer.anzeigename }))
+              : gruppe ? tr('Gemeinsam im Team')
               : eigen ? tr('Deine Dateien') : tr('Verwaltung')}
           </p>
           <h1 className="h-page">
-            {gruppe ? gruppe.name
+            {o ? o.name : gruppe ? gruppe.name
               : eigen ? tr('Meine Ablage') : tr('Gemeinsame Ablage')}
           </h1>
         </div>
@@ -189,7 +202,11 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
       )}
 
       <p className="sub" style={{ marginBottom: 18 }}>
-        {gruppe
+        {o
+          ? (o.schreiben
+            ? tr('Im Arbeitsplatz unter {pfad} und über „shares“ im Home — beschreibbar. Was hier liegt, sehen alle, mit denen der Ordner geteilt ist.', { pfad: o.pfad })
+            : tr('Im Arbeitsplatz unter {pfad} und über „shares“ im Home — nur lesbar.', { pfad: o.pfad }))
+          : gruppe
           ? tr('Dieselben Dateien für alle Mitglieder von „{name}". Im Arbeitsplatz unter /mnt/gruppen/{name} und als „Gruppen" im Home — beschreibbar. Wer die Gruppe verlässt, sieht sie beim nächsten Sessionstart nicht mehr.', { name: gruppe.name })
           : eigen
           ? tr('Liegt in deinem Arbeitsplatz unter /mnt/austausch und als „Austausch" im Home — beschreibbar. Was du hier ablegst, liegt gleich darauf im Container; was du dort hineinlegst, findest du hier.')
@@ -199,7 +216,7 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
       {/* Pfad als Weg zurück, wie im Workspace-Editor. */}
       <nav className="wb__crumb" style={{ marginBottom: 14 }} aria-label={tr('Pfad')}>
         <button type="button" className="wb__up" onClick={() => setPath('')}>
-          {gruppe ? gruppe.name : eigen ? tr('Meine Ablage') : tr('Gemeinsame Ablage')}
+          {o ? o.name : gruppe ? gruppe.name : eigen ? tr('Meine Ablage') : tr('Gemeinsame Ablage')}
         </button>
         {parts.map((part, i) => (
           <span key={i} style={{ display: 'contents' }}>
@@ -224,7 +241,9 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
         <div className="empty">
           <p className="empty__title">{tr('Hier liegt nichts')}</p>
           <p className="empty__body">
-            {gruppe
+            {o
+              ? (canWrite ? tr('Zieh Dateien in die Fläche oben oder leg einen Ordner an.') : tr('Hier liegt noch nichts.'))
+              : gruppe
               ? tr('Was hier liegt, sehen alle Mitglieder. Zieh Dateien in die Fläche oben oder leg einen Ordner an.')
               : canWrite
               ? tr('Zieh Dateien in die Fläche oben oder leg einen Ordner an.')
@@ -279,7 +298,9 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
       )}
 
       <p className="field__hint" style={{ marginTop: 14 }}>
-        {eigen
+        {o
+          ? tr('Belegt insgesamt {size}.', { size: size(data.total_bytes) })
+          : eigen
           ? tr('Belegt insgesamt {size}. Das hier sieht ausser dir niemand — auch die Administration nicht.',
               { size: size(data.total_bytes) })
           : tr('Belegt insgesamt {size}. Was hier liegt, sieht jeder Nutzer in jedem Arbeitsplatz — es ist kein Ort für Vertrauliches.',
@@ -289,7 +310,7 @@ export function Storage({ onToast, canWrite, shelf = 'gemeinsam' }: {
   )
 }
 
-function size(bytes: number): string {
+export function size(bytes: number): string {
   if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2).replace('.', ',')} GB`
   if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1).replace('.', ',')} MB`
   if (bytes >= 1024) return `${Math.round(bytes / 1024)} KB`

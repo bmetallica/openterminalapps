@@ -317,12 +317,15 @@ explains it in full.
   outlives every container: when OTA "deletes" something, it is the container, not the home. The
   only exception is templates that are explicitly set to *ephemeral*
   ([chapter 31](docs/wiki/en/31-dateien.md))
-- **Three shelves**:
+- **Four shelves**:
   - the shared one for files that should go into every workspace (read-only in the container);
   - **one per person** under `/mnt/austausch`, writable, the way in and back out;
-  - **a drive per group** under `/mnt/gruppen/<name>` with the same files for a team.
+  - **a drive per group** under `/mnt/gruppen/<name>` with the same files for a team;
+  - **shared folders** that users create themselves and share with individual colleagues, read-only
+    or writable per person. They are under `~/shares`, and every change takes effect **at once**,
+    also in a running workspace ([chapter 31](docs/wiki/en/31-dateien.md)).
 
-  All three are also in the control bar of a running session, with drag and drop. Group membership
+  The first three are also in the control bar of a running session, with drag and drop. Group membership
   alone decides access to a group drive; an administrator too only reaches the groups they are in
   themselves ([chapter 17](docs/wiki/en/17-ablage-und-startskript.md))
 - **Seeing your own load**: through LXCFS, `free`, `htop` and `uptime` show the memory, cores, load

@@ -10,11 +10,12 @@ Beenden noch da ist.
 | `~` (dein Zuhause) | deine Projekte, Einstellungen, Schlüssel | ✅ immer | nur du |
 | `~/Austausch` | **Meine Ablage**, auch im Browser erreichbar | ✅ | nur du |
 | `~/Gruppen/<Gruppe>` | Laufwerk deiner Gruppe | ✅ | alle in der Gruppe |
+| `~/shares/<Besitzer>/<Ordner>` | **Geteilte Ordner**, eigene und mit dir geteilte | ✅ | du und die, mit denen geteilt ist |
 | `~/Gemeinsam` | Dateien der Verwaltung für alle, **nur lesbar** | ✅ | alle |
 | alles andere (`/opt`, `/usr`, `/etc` …) | das System des Arbeitsplatzes | ❌ beim Standard-Arbeitsplatz, ✅ beim Root-Arbeitsplatz | – |
 
-Die drei Ordner im Zuhause sind Verweise. Dieselben Inhalte liegen unter `/mnt/austausch`,
-`/mnt/gruppen` und `/mnt/ota`, falls du sie in einem Skript ansprichst. Fehlt einer davon, hat die
+Die vier Ordner im Zuhause sind Verweise. Dieselben Inhalte liegen unter `/mnt/austausch`,
+`/mnt/gruppen`, `/mnt/shares` und `/mnt/ota`, falls du sie in einem Skript ansprichst. Fehlt einer davon, hat die
 Verwaltung ihn für diesen Workspace abgeschaltet.
 
 ## Meine Ablage ✅
@@ -39,6 +40,31 @@ Gruppen, in denen du bist.
 
 Kommst du in eine neue Gruppe, erscheint ihr Laufwerk im Browser sofort, im Arbeitsplatz beim
 **nächsten Start**.
+
+## Geteilte Ordner ✅
+
+Für Dateien, die du mit bestimmten Kollegen teilen willst, ohne dass es dafür eine Gruppe gibt.
+
+1. Seitenleiste → **Geteilte Ordner** → **Neuer Ordner**, zum Beispiel `share1`.
+2. Unter dem Ordner im Feld **Teilen mit …** mindestens drei Buchstaben des Namens eingeben und die
+   Person anklicken. Sie bekommt zuerst **nur lesen**.
+3. Je Person umschalten zwischen **nur lesen** und **lesen und schreiben**. **Entziehen** nimmt
+   ihr den Ordner wieder weg.
+
+Im Arbeitsplatz liegt jeder Ordner unter `~/shares/<Besitzer>/<Ordner>`, deine eigenen also unter
+`~/shares/<dein Name>/…`. **Jede Änderung wirkt sofort**, auch in einem laufenden Arbeitsplatz: Der
+Ordner taucht beim Teilen auf und verschwindet beim Entziehen, ohne Neustart.
+
+- **Dateien** öffnet den Ordner im Browser, genau wie Meine Ablage.
+- Einen Ordner, den jemand mit dir teilt, kannst du mit **Entfernen** aus deiner Liste nehmen. Die
+  Dateien bleiben beim Besitzer.
+- **Löschen** (nur der Besitzer) nimmt den Ordner mit allen Dateien weg, auch bei allen anderen.
+  Wird dein Konto gelöscht, gehen deine geteilten Ordner mit deinem Zuhause in den Papierkorb der
+  Verwaltung.
+
+Die Verwaltung legt fest, wie groß ein Ordner höchstens sein sollte (1, 5 oder 10 GB oder ohne
+Grenze). Gemessen wird alle zehn Minuten. Ist ein Ordner größer, siehst du einen Hinweis und
+solltest aufräumen. Gesperrt wird er nicht, damit Aufräumen immer möglich bleibt.
 
 ## Die gemeinsame Ablage ✅
 

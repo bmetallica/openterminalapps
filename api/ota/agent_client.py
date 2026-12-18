@@ -194,11 +194,14 @@ def fortsetzen(cid: str, repo: dict[str, Any] | None = None,
                git: dict[str, Any] | None = None,
                ide_ai: dict[str, Any] | None = None,
                opencode: dict[str, Any] | None = None,
-               once_scripts: list[dict[str, str]] | None = None) -> dict[str, Any]:
-    """Einen angehaltenen Root-Arbeitsplatz wieder starten."""
+               once_scripts: list[dict[str, str]] | None = None,
+               freigaben: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """Einen angehaltenen Root-Arbeitsplatz wieder starten. `freigaben`: die
+    geteilten Ordner, None = abgeschaltet."""
     return _call("POST", f"/containers/{cid}/fortsetzen",
                  json={"repo": repo or {}, "git": git or {}, "ide_ai": ide_ai or {},
-                       "opencode": opencode or {}, "once_scripts": once_scripts or []},
+                       "opencode": opencode or {}, "once_scripts": once_scripts or [],
+                       "freigaben": freigaben, "freigaben_an": freigaben is not None},
                  timeout=600.0)
 
 
@@ -504,3 +507,47 @@ def backup_database(db_container: str, db_user: str, db_name: str) -> dict[str, 
     return _call("POST", "/backups/database",
                  json={"db_container": db_container, "db_user": db_user,
                        "db_name": db_name})
+
+
+# --- Geteilte Ordner -------------------------------------------------------
+#
+# Wer welchen Ordner sehen darf, entscheidet die API (routers/freigaben.py).
+
+def freigabe_list(besitzer: str, kennung: str, path: str = "") -> dict[str, Any]:
+    return _call("GET", f"/freigaben/{besitzer}/{kennung}", params={"path": path})
+
+
+def freigabe_upload(besitzer: str, kennung: str, path: str, name: str, data: bytes) -> dict[str, Any]:
+    return _call("POST", f"/freigaben/{besitzer}/{kennung}/upload", data={"path": path},
+                 files={"file": (name, data)})
+
+
+def freigabe_mkdir(besitzer: str, kennung: str, path: str, name: str) -> dict[str, Any]:
+    return _call("POST", f"/freigaben/{besitzer}/{kennung}/dir", json={"path": path, "name": name})
+
+
+def freigabe_remove(besitzer: str, kennung: str, path: str) -> dict[str, Any]:
+    return _call("DELETE", f"/freigaben/{besitzer}/{kennung}", params={"path": path})
+
+
+def freigabe_read(besitzer: str, kennung: str, path: str) -> tuple[bytes, str]:
+    import httpx
+
+    url = f"{settings().agent_url.rstrip('/')}/freigaben/{besitzer}/{kennung}/file"
+    with httpx.Client(timeout=300.0) as client:
+        resp = client.get(url, headers=_headers(), params={"path": path})
+    if resp.status_code >= 400:
+        raise HTTPException(resp.status_code, "Die Datei liess sich nicht lesen.")
+    return resp.content, path.rsplit("/", 1)[-1] or "datei"
+
+
+def freigabe_loeschen(besitzer: str, kennung: str) -> dict[str, Any]:
+    return _call("DELETE", f"/freigaben/{besitzer}/{kennung}/ordner", timeout=600.0)
+
+
+def freigaben_groessen() -> dict[str, int]:
+    return _call("GET", "/freigaben/groessen", timeout=900.0)
+
+
+def freigaben_abgleich(cid: str, eintraege: list[dict[str, Any]]) -> dict[str, Any]:
+    return _call("POST", f"/containers/{cid}/freigaben", json={"eintraege": eintraege})

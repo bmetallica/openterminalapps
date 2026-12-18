@@ -117,6 +117,12 @@ Dazu:
 * `/srv/ota/groupfiles/<gruppen-id>` — Gruppenlaufwerke, nur für Mitglieder (auch Administratoren
   nur bei eigener Mitgliedschaft)
 * `/srv/ota/shared` — die gemeinsame Ablage, für alle lesbar
+* `/srv/ota/sharefiles/<konto-id>/<ordner-id>` — **geteilte Ordner** (seit 2026-12-18): Ein Mensch
+  legt einen Ordner an und gibt ihn selbst einzelnen Kollegen frei, zum Lesen oder zum Lesen und
+  Schreiben. Sehen können ihn nur der Besitzer und diese Kollegen, die Verwaltung nicht. In der
+  Datenbank stehen dazu nur Name, Besitzer, Empfänger mit ihrem Recht und die gemessene Größe; im
+  Protokoll, wer wann angelegt, geteilt, entzogen, hochgeladen oder gelöscht hat. Was im Ordner
+  liegt, entscheiden die Beteiligten; wer einen Ordner besitzt, bleibt dafür verantwortlich, mit wem geteilt wird.
 * Root-Arbeitsplätze: zusätzlich der angehaltene Container samt Docker-Daten
 
 **Die Zwischenablage** liegt ausschliesslich im Container und wird nirgends zentral gespeichert.
@@ -258,10 +264,13 @@ freiwillig (§ 26 Abs. 2 BDSG), und beim ersten Widerruf wäre die Grundlage weg
 Im Quelltext (`api/ota/routers/admin.py`, `delete_user`):
 
 **Verschwindet:** der Datensatz in `users`, Gruppenmitgliedschaften, Sitzungshistorie, feste
-Netzadressen, eigene Kachelnamen (Kaskade); **Root-Arbeitsplätze samt Docker-Daten**; alle Daten im
+Netzadressen, eigene Kachelnamen, die Freigaben seiner geteilten Ordner und seine Plätze in fremden
+geteilten Ordnern (Kaskade; die Ordner verschwinden sofort aus allen laufenden Arbeitsplätzen); **Root-Arbeitsplätze samt Docker-Daten**; alle Daten im
 **Gedächtnis**; Git-Tokens.
 
 **Je nach Einstellung** (*Einstellungen → Löschen von Konten*, seit 2026-11-25; Wiki Kapitel 08):
+
+Die Dateien seiner geteilten Ordner behandelt OTA wie Zuhause und Ablage:
 
 * **Behalten** (Vorgabe): Zuhause und Ablage bleiben auf der Platte, die Sicherungen des Kontos
   auch, und zwar **unbegrenzt**: Die Aufbewahrung behält die letzten Stände je Name, und für ein
@@ -374,7 +383,7 @@ keine einzige Anfrage an einen fremden Host. Lizenzen (OFL 1.1) in
 | **Verschlüsselung der Übertragung** | ✅ TLS 1.2 als Untergrenze, gemessen |
 | **Verschlüsselung im Ruhezustand** | ❌ **Nicht in OTA eingebaut.** OTA verschlüsselt weder Datenbank noch Zuhause noch Sicherungen; bei einer gestohlenen Platte ist alles lesbar. Vorhanden sind Dateirechte 0600/0700. Wer mehr braucht, verschlüsselt die Platte (z. B. LUKS) und Abzüge, die ausser Haus gehen |
 | **Zugangskontrolle** | ✅ Keycloak, zweiter Faktor (Passkey oder Einmalkennwort) je Gruppe erzwingbar, Kontosperre nach Fehlversuchen je (Konto, Absender), Bremse vor dem Notzugang |
-| **Zugriffskontrolle** | ✅ Rechte je Gruppe, serverseitig an jedem Endpunkt geprüft und automatisch getestet; Gruppenlaufwerke nur für Mitglieder; Gedächtnis mit Row Level Security |
+| **Zugriffskontrolle** | ✅ Rechte je Gruppe, serverseitig an jedem Endpunkt geprüft und automatisch getestet; Gruppenlaufwerke nur für Mitglieder; geteilte Ordner nur für den Besitzer und die ausdrücklich freigegebenen Konten; Gedächtnis mit Row Level Security |
 | **Trennungskontrolle** | ⚠️ Im Netz vollständig: jeder Arbeitsplatz in einem eigenen Netz, untereinander nicht erreichbar. Im Dateisystem durch getrennte Einhängungen und `0700` — aber **alle normalen Container laufen als dieselbe UID 1000**. Root-Arbeitsplätze laufen unter Sysbox, root im Container ist auf dem Host unprivilegiert |
 | **Eingabekontrolle** | ✅ Protokoll über Verwaltungsvorgänge, Aufschalten, Webterminal-Eingaben und KI-Auskünfte; auf Wunsch zusätzlich als Kopie an einen Syslog-Server (seit 2026-11-25, Abschnitt 10) |
 | **Schutz vor Abfluss von Zugangsdaten** | ✅ OTA-Git erkennt Schlüssel, Tokens und Passwörter beim Push und warnt oder weist ab (seit 2026-11-25, Abschnitt 14); der KI-Durchgang prüft auf Prompt Injection (Abschnitt 13) |

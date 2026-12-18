@@ -231,6 +231,8 @@ class TemplateOut(BaseModel):
     daten_ordner: list[str] = []
     user_shelf: bool = True
     group_shelf: bool = True
+    # Geteilte Ordner unter /mnt/shares (routers/freigaben.py).
+    share_shelf: bool = True
     # OTA-Git im Arbeitsplatz vorkonfigurieren (Kapitel 27).
     git_vorkonfig: bool = True
     # "selkies" (Vorgabe) oder "kasmvnc". Siehe `Template.stream_engine`.
@@ -302,6 +304,8 @@ class TemplateIn(BaseModel):
         return sauber
     user_shelf: bool = True
     group_shelf: bool = True
+    # Geteilte Ordner unter /mnt/shares (routers/freigaben.py).
+    share_shelf: bool = True
     # OTA-Git im Arbeitsplatz vorkonfigurieren (Kapitel 27).
     git_vorkonfig: bool = True
     # **Nicht angegeben heisst: aus dem Image ableiten.** OTAs eigenes
@@ -771,6 +775,8 @@ class SettingsIn(BaseModel):
     # (0 = sofort). Siehe konto_daten.py.
     konto_daten_loeschen: bool | None = None
     konto_daten_frist_tage: int | None = None
+    # Größe eines geteilten Ordners, ab der Hinweise kommen (GB, 0 = keine).
+    freigabe_gb: int | None = None
 
 
 

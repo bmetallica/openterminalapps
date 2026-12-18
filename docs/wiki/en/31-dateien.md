@@ -10,11 +10,12 @@ ending.
 | `~` (your home) | your projects, settings, keys | ✅ always | only you |
 | `~/Austausch` | **My files**, also reachable in the browser | ✅ | only you |
 | `~/Gruppen/<group>` | your group's drive | ✅ | everyone in the group |
+| `~/shares/<owner>/<folder>` | **Shared folders**, your own and those shared with you | ✅ | you and those it is shared with |
 | `~/Gemeinsam` | files from the administrators for everyone, **read-only** | ✅ | everyone |
 | everything else (`/opt`, `/usr`, `/etc` …) | the workspace's system | ❌ for a standard workspace, ✅ for a root workspace | – |
 
-The three folders in your home are links. The same content is under `/mnt/austausch`,
-`/mnt/gruppen` and `/mnt/ota`, in case you use them in a script. If one is missing, the
+The four folders in your home are links. The same content is under `/mnt/austausch`,
+`/mnt/gruppen`, `/mnt/shares` and `/mnt/ota`, in case you use them in a script. If one is missing, the
 administrators have switched it off for this workspace.
 
 ## My files ✅
@@ -37,6 +38,30 @@ workspace it is under `~/Gruppen/<group>`. You only see the drives of groups you
 
 If you join a new group, its drive appears in the browser immediately and in the workspace at the
 **next start**.
+
+## Shared folders ✅
+
+For files you want to share with particular colleagues without there being a group for it.
+
+1. Sidebar → **Shared folders** → **New folder**, for example `share1`.
+2. Below the folder, type at least three letters of the name into **Share with …** and click the
+   person. They first get **read only**.
+3. Switch per person between **read only** and **read and write**. **Revoke** takes the folder away
+   from them again.
+
+In the workspace every folder is under `~/shares/<owner>/<folder>`, so your own are under
+`~/shares/<your name>/…`. **Every change takes effect at once**, also in a running workspace: the
+folder appears when you share it and disappears when you revoke it, without a restart.
+
+- **Files** opens the folder in the browser, just like My files.
+- A folder someone shares with you can be taken off your list with **Remove**. The files stay with
+  the owner.
+- **Delete** (owner only) removes the folder with all its files, for everyone else as well. If your
+  account is deleted, your shared folders go to the administrators' trash together with your home.
+
+The administrators decide how large a folder should be at most (1, 5 or 10 GB or no limit). It is
+measured every ten minutes. If a folder is larger, you see a notice and should tidy up. It is not
+locked, so that tidying up always remains possible.
 
 ## The shared shelf ✅
 

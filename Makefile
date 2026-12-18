@@ -46,7 +46,7 @@ setup:
 	@./scripts/make-cert.sh
 	@mkdir -p /srv/ota/profiles /srv/ota/skeletons /srv/ota/shared \
 	          /srv/ota/backups /srv/ota/runtime /srv/ota/userfiles \
-	          /srv/ota/groupfiles
+	          /srv/ota/groupfiles /srv/ota/sharefiles
 	@echo
 	@echo "Bereit. Weiter mit:  make up"
 
@@ -298,6 +298,8 @@ test:
 	@./scripts/test-duplizieren.sh
 	@# News: Rechte, Entwürfe, Zähler für die Seitenleiste.
 	@./scripts/test-news.sh
+	@# Geteilte Ordner: Rechte, und Ein-/Aushängen im laufenden Arbeitsplatz.
+	@./scripts/test-freigaben.sh
 	@# Zwei Root-Arbeitsplaetze gleichzeitig, Datenordner geteilt.
 	@./scripts/test-gemeinsame-daten.sh
 	@# IDE-AI gegen den KI-Server in OTA_TEST_KI_URL (Kapitel 28).
@@ -397,7 +399,7 @@ backup:
 	@tar --zstd -cf backups/inhalte-$$(date +%F-%H%M).tar.zst \
 	  --exclude='*.sock' -C / \
 	  $$(cd / && ls -d srv/ota/skeletons srv/ota/shared srv/ota/userfiles \
-	     srv/ota/groupfiles \
+	     srv/ota/groupfiles srv/ota/sharefiles \
 	     2>/dev/null) 2>/dev/null || true
 	@ls -la backups/ | tail -5
 	@echo "Ein Backup, dessen Wiederherstellung nie getestet wurde, ist kein Backup."

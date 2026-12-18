@@ -38,6 +38,7 @@ from . import apps as app_scripts
 from . import backup as backup_ops
 from . import builder
 from . import freeze as freeze_ops
+from . import freigaben as freigaben_ops
 from . import skeleton as skeleton_ops
 from . import git_dienst
 from . import erweiterungen as erweiterungen_ops
@@ -508,6 +509,9 @@ class StartRequest(BaseModel):
     # Gruppenlaufwerke: je Eintrag {"id": …, "name": …}. Die Kennung
     # entscheidet ueber das Verzeichnis, der Name ueber den Einhaengepunkt.
     group_shelves: list[dict[str, str]] = []
+    # Geteilte Ordner (freigaben.py): je Eintrag {"id", "besitzer", "pfad",
+    # "schreiben"}. None heisst: abgeschaltet, auch kein /mnt/shares.
+    freigaben: list[dict[str, Any]] | None = None
     # Skripte, die fuer **diesen** Nutzer noch nie gelaufen sind. Welche das
     # sind, weiss die API — der Agent fuehrt aus und berichtet, was dabei
     # herauskam. Siehe `_run_once_scripts`.
@@ -705,6 +709,82 @@ def group_read(group_id: str, path: str) -> Response:
         content=data, media_type="application/octet-stream",
         headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
+
+
+# --- Geteilte Ordner (freigaben.py) --------------------------------------
+#
+# Wer welchen Ordner sehen und beschreiben darf, entscheidet die API. Der
+# Agent bekommt Besitzer und Kennung und liefert das Verzeichnis dazu.
+
+def _freigabe_basis(besitzer: str, kennung: str):
+    try:
+        return freigaben_ops.ordner(besitzer, kennung)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Keine gültige Kennung") from exc
+
+
+@app.get("/freigaben/groessen", dependencies=[Depends(require_token)])
+def freigaben_groessen() -> dict[str, int]:
+    return freigaben_ops.groessen()
+
+
+@app.delete("/freigaben/{besitzer}/{kennung}/ordner", dependencies=[Depends(require_token)])
+def freigabe_loeschen(besitzer: str, kennung: str) -> dict[str, str]:
+    try:
+        freigaben_ops.loeschen(besitzer, kennung)
+    except ValueError as exc:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Keine gültige Kennung") from exc
+    except OSError as exc:
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, f"Nicht gelöscht: {exc}") from exc
+    return {"status": "geloescht"}
+
+
+@app.get("/freigaben/{besitzer}/{kennung}", dependencies=[Depends(require_token)])
+def freigabe_list(besitzer: str, kennung: str, path: str = "") -> dict[str, Any]:
+    return _shared(shared_store.listing, path, _freigabe_basis(besitzer, kennung))
+
+
+@app.post("/freigaben/{besitzer}/{kennung}/upload", dependencies=[Depends(require_token)])
+async def freigabe_upload(besitzer: str, kennung: str, path: str = Form(default=""),
+                          file: UploadFile = File(...)) -> dict[str, Any]:
+    data = await file.read()
+    return _shared(shared_store.save, path, file.filename or "datei", data,
+                   _freigabe_basis(besitzer, kennung))
+
+
+@app.post("/freigaben/{besitzer}/{kennung}/dir", dependencies=[Depends(require_token)])
+def freigabe_mkdir(besitzer: str, kennung: str, req: UserNameRequest) -> dict[str, Any]:
+    return _shared(shared_store.make_dir, req.path, req.name, _freigabe_basis(besitzer, kennung))
+
+
+@app.delete("/freigaben/{besitzer}/{kennung}", dependencies=[Depends(require_token)])
+def freigabe_remove(besitzer: str, kennung: str, path: str) -> dict[str, Any]:
+    return _shared(shared_store.remove, path, _freigabe_basis(besitzer, kennung))
+
+
+@app.get("/freigaben/{besitzer}/{kennung}/file", dependencies=[Depends(require_token)])
+def freigabe_read(besitzer: str, kennung: str, path: str) -> Response:
+    name, data = _shared(shared_store.read, path, _freigabe_basis(besitzer, kennung))
+    return Response(
+        content=data, media_type="application/octet-stream",
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
+
+
+class FreigabenAbgleich(BaseModel):
+    eintraege: list[dict[str, Any]] = []
+
+
+@app.post("/containers/{cid}/freigaben", dependencies=[Depends(require_token)])
+def container_freigaben(cid: str, req: FreigabenAbgleich) -> dict[str, str]:
+    """Sofort: Ordner in einen laufenden oder pausierten Container hängen und
+    entzogene aushängen. Ein angehaltener bekommt sie beim Fortsetzen."""
+    client = dc()
+    try:
+        c = client.containers.get(cid)
+    except NotFound:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Container nicht gefunden")
+    return {"ergebnis": freigaben_ops.abgleichen(client, c, req.eintraege)}
 
 
 class RegistryRequest(BaseModel):
@@ -1590,6 +1670,8 @@ def start_container(req: StartRequest) -> dict[str, Any]:
         except Exception as exc:  # noqa: BLE001 — nie den Start verhindern
             log.warning("Skeleton nicht angewandt: %s", exc)
 
+    # Vor den Verweisen: ~/shares entsteht nur, wenn es /mnt/shares gibt.
+    freigaben_ops.abgleichen(client, container, req.freigaben)
     _link_shared(container)
     # Einmal-Skripte zuerst: Sie richten ein, worauf das Startskript sich
     # danach verlassen darf.
@@ -1640,6 +1722,14 @@ def _link_shared(container) -> None:
         f'elif [ -L "$HOME/Gruppen" ] '
         f'  && [ "$(readlink "$HOME/Gruppen")" = "{GROUPFILES_MOUNT}" ]; then '
         f'  rm -f "$HOME/Gruppen"; '
+        f'fi; '
+        # Die geteilten Ordner (freigaben.py). Der Verweis steht, solange die
+        # Vorlage sie erlaubt, auch ohne Ordner: Sie können jederzeit kommen.
+        f'if [ -d {freigaben_ops.MOUNT} ]; then '
+        f'  [ -e "$HOME/shares" ] || ln -s {freigaben_ops.MOUNT} "$HOME/shares"; '
+        f'elif [ -L "$HOME/shares" ] '
+        f'  && [ "$(readlink "$HOME/shares")" = "{freigaben_ops.MOUNT}" ]; then '
+        f'  rm -f "$HOME/shares"; '
         f'fi; '
         'exit 0'
     )
@@ -2255,6 +2345,10 @@ class FortsetzenRequest(BaseModel):
     opencode: dict[str, Any] = {}
     # Einmal-Skripte, die dieser Nutzer noch nicht hatte — wie beim Start.
     once_scripts: list[dict[str, str]] = []
+    # Geteilte Ordner, wie beim Start. Fehlt die Angabe (ältere API), gilt
+    # der zuletzt verlangte Stand.
+    freigaben: list[dict[str, Any]] | None = None
+    freigaben_an: bool = False
 
 
 def _repo_einrichten(container, repo: dict[str, Any]) -> None:
@@ -2615,6 +2709,7 @@ def container_action(cid: str, action: str) -> dict[str, str]:
             getattr(c, action)()
             if action in ("start", "restart"):
                 lxcfs_ops.einhaengen(dc(), c)
+                freigaben_ops.wieder(dc(), c)
     except NotFound:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Container nicht gefunden")
     except APIError as exc:
@@ -2633,6 +2728,7 @@ def remove_container(cid: str, daten: bool = False) -> dict[str, str]:
         c = client.containers.get(cid)
         session_id = (c.labels or {}).get("ota.session_id", "")
         c.remove(force=True)
+        freigaben_ops.vergessen(c.id)
     except NotFound:
         pass
     except APIError as exc:
@@ -2741,6 +2837,12 @@ def fortsetzen(cid: str, body: "FortsetzenRequest | None" = None) -> dict[str, A
     # Ein Root-Arbeitsplatz von vor LXCFS hat die Dateien nicht von Docker:
     # nach jedem Start in den neuen Namensraum hängen (lxcfs.py).
     lxcfs_ops.einhaengen(client, c)
+    # Ein neuer Start ist ein neuer Namensraum: die geteilten Ordner neu.
+    if body is not None and body.freigaben_an:
+        freigaben_ops.abgleichen(client, c, body.freigaben or [])
+    elif body is not None and body.freigaben is None:
+        freigaben_ops.abgleichen(client, c, None)
+    _link_shared(c)
     # Erst der Container, dann die Regeln und die Standardroute: Den
     # Namensraum, in den die Route gehoert, gibt es erst jetzt.
     lauf.schritt("einrichten")
@@ -2777,6 +2879,8 @@ def fortsetzen(cid: str, body: "FortsetzenRequest | None" = None) -> dict[str, A
         except APIError as exc:
             raise HTTPException(status.HTTP_502_BAD_GATEWAY, f"Docker meldet: {exc}") from exc
         lxcfs_ops.einhaengen(client, c)
+        freigaben_ops.wieder(client, c)
+        _link_shared(c)
         _firewall_abgleich(client)
     lauf.schritt("desktop")
     _wait_for_vnc(c, port=8080)

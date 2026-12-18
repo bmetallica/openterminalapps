@@ -13,7 +13,8 @@ import { MeineKiNutzung } from './screens/KiNutzung'
 import { Netz } from './screens/Netz'
 import { Settings } from './screens/Settings'
 import { Images } from './screens/Images'
-import { Storage } from './screens/Storage'
+import { Storage, size } from './screens/Storage'
+import { Freigaben } from './screens/Freigaben'
 import { Account } from './screens/Account'
 import { useMarke } from './lib/branding'
 import { Registries } from './screens/Registries'
@@ -22,7 +23,7 @@ import { Softwaremonitoring } from './screens/Softwaremonitoring'
 import { KiSicherheit } from './screens/KiSicherheit'
 import { StandaloneViewer } from './screens/StandaloneViewer'
 import { anmeldePfad, openInTab, parseRoute, viewPath, type Route } from './lib/routes'
-import { ApiError, alsAngemeldet, api, type ErweiterungAnsicht, type Host, type Me, type Session, type Stream, type Template } from './lib/api'
+import { ApiError, alsAngemeldet, api, type ErweiterungAnsicht, type FreigabeHinweise, type Host, type Me, type Session, type Stream, type Template } from './lib/api'
 import { Erinnerungen, GEDAECHTNIS } from './screens/Erinnerungen'
 import { Datenschutz } from './screens/Datenschutz'
 import { gb } from './lib/format'
@@ -31,7 +32,7 @@ import { setTheme, useTheme, type Theme } from './lib/theme'
 import './styles/app.css'
 
 type View = 'dashboard' | 'news' | 'workspaces' | 'webapps' | 'images' | 'registries' | 'paketquellen' | 'storage'
-  | 'files' | 'people' | 'monitor' | 'software' | 'kisicherheit' | 'netz' | 'settings' | 'account' | 'help' | 'erinnerungen' | 'dsgvo' | 'meineki' | 'datenschutz'
+  | 'files' | 'freigaben' | 'people' | 'monitor' | 'software' | 'kisicherheit' | 'netz' | 'settings' | 'account' | 'help' | 'erinnerungen' | 'dsgvo' | 'meineki' | 'datenschutz'
 type Toast = { id: number; msg: string; tone: 'ok' | 'bad' }
 
 const NAV: { id: View; glyph: string; cap: string; adminOnly: boolean }[] = [
@@ -57,6 +58,9 @@ const NAV: { id: View; glyph: string; cap: string; adminOnly: boolean }[] = [
   // ist der Weg der Verwaltung zu allen; wer sie nicht verwaltet, hat dort
   // nichts zu bestellen und sieht sie ohnehin in seinem Container.
   { id: 'files', glyph: '▤', cap: 'Meine Ablage', adminOnly: false },
+  // Ordner, die Menschen selbst mit anderen teilen (Kapitel 31). Eigener
+  // Punkt: Hier wird nicht abgelegt, sondern entschieden, wer was sieht.
+  { id: 'freigaben', glyph: '⧉', cap: 'Geteilte Ordner', adminOnly: false },
   // Die eigenen KI-Zahlen — solange die Statistik läuft. Selbstauskunft,
   // deshalb für jeden und ohne Begründung.
   { id: 'meineki', glyph: '◐', cap: 'Meine KI-Nutzung', adminOnly: false },
@@ -105,6 +109,7 @@ export default function App() {
   const [toasts, setToasts] = useState<Toast[]>([])
   const [newsNeu, setNewsNeu] = useState(0)
   const [newsWichtig, setNewsWichtig] = useState(0)
+  const [ordnerHinweis, setOrdnerHinweis] = useState<FreigabeHinweise | null>(null)
   const newsKnopf = useRef<HTMLButtonElement>(null)
   const [dsgvo, setDsgvo] = useState(false)
   const [kiStatistik, setKiStatistik] = useState(false)
@@ -168,6 +173,16 @@ export default function App() {
       api.newsUngelesen().then((x) => { setNewsNeu(x.anzahl); setNewsWichtig(x.wichtig) }).catch(() => {})
       api.dsgvo().then((x) => { setDsgvo(x.sichtbar); setKiStatistik(x.aktiv) }).catch(() => {})
     }
+    load()
+    const timer = setInterval(load, 300_000)
+    return () => clearInterval(timer)
+  }, [me])
+
+  // Geteilte Ordner über der Grenze: ein Hinweis für den Besitzer und, für
+  // alle Ordner, für die Verwaltung. Gemessen wird alle zehn Minuten.
+  useEffect(() => {
+    if (!me) return
+    const load = () => { api.freigabeHinweise().then(setOrdnerHinweis).catch(() => {}) }
     load()
     const timer = setInterval(load, 300_000)
     return () => clearInterval(timer)
@@ -397,6 +412,22 @@ export default function App() {
             </button>
           </div>
         )}
+        {ordnerHinweis && ordnerHinweis.eigene.length > 0 && current !== 'freigaben' && (
+          <div className="gate-note" role="status">
+            <b>{ordnerHinweis.eigene.length === 1
+              ? t('Dein geteilter Ordner „{name}“ belegt {size}.', { name: ordnerHinweis.eigene[0].name, size: size(ordnerHinweis.eigene[0].groesse) })
+              : t('{n} deiner geteilten Ordner sind zu groß.', { n: ordnerHinweis.eigene.length })}</b>
+            <span>{t('Vorgesehen sind höchstens {size} je Ordner. Bitte räum auf.', { size: size(ordnerHinweis.grenze_bytes) })}</span>
+            <button className="btn btn--sm" onClick={() => setView('freigaben')}>{t('Ansehen')}</button>
+          </div>
+        )}
+        {ordnerHinweis && ordnerHinweis.verwaltung.length > 0 && (current === 'dashboard' || current === 'monitor' || current === 'settings') && (
+          <div className="gate-note" role="status">
+            <b>{t('Geteilte Ordner über {size}:', { size: size(ordnerHinweis.grenze_bytes) })}</b>
+            <span>{ordnerHinweis.verwaltung.slice(0, 5).map((o) => `${o.besitzer}/${o.name} (${size(o.groesse)})`).join(', ')}
+              {ordnerHinweis.verwaltung.length > 5 && ` ${t('und {n} weitere', { n: ordnerHinweis.verwaltung.length - 5 })}`}</span>
+          </div>
+        )}
         {current === 'dashboard' && (
           <Dashboard me={me} onOpen={openSession} onToast={toast}
             onSoftware={() => setView('software')} />
@@ -416,6 +447,7 @@ export default function App() {
         {current === 'files' && (
           <Storage onToast={toast} shelf="eigen" canWrite />
         )}
+        {current === 'freigaben' && <Freigaben onToast={toast} />}
         {current === 'people' && <People onToast={toast} />}
         {current === 'monitor' && <Monitor onToast={toast}
           darfTerminal={!!me && (me.is_admin || me.permissions.includes('arbeitsplatz.terminal'))} />}

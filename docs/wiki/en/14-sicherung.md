@@ -9,7 +9,7 @@
 | **Profiles** | Every user's home without caches: projects, settings, SSH keys, Git configuration | **on** |
 | **Container** | Only what was changed outside the home, determined via `docker diff` | off |
 | **Database** | Users, groups, workspaces, assignments, audit log | **on** |
-| **Content** | Skeleton profiles, shared shelf, the users' own shelves, the group drives | **on** (only `make backup`) |
+| **Content** | Skeleton profiles, shared shelf, the users' own shelves, the group drives, the shared folders | **on** (only `make backup`) |
 | **Git** | The database of [OTA Git](27-git.md) and all repositories, under `/srv/ota/backups/git/` | **on** once OTA Git has been set up; runs with the database |
 
 **The network is included, without a line of its own.** Network profiles, global rules and port

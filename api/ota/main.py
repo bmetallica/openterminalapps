@@ -25,7 +25,7 @@ from .routers import (
     ki_nutzung as ki_nutzung_router, ki_sicherheit as ki_sicherheit_router, syslog as syslog_router, dsgvo as dsgvo_router,
     datenschutz as datenschutz_router,
     erweiterungen as erweiterungen_router, templates,
-    news as news_router,
+    news as news_router, freigaben as freigaben_router,
 )
 
 log = logging.getLogger("ota")
@@ -430,6 +430,13 @@ async def _scheduler() -> None:
         except Exception as exc:  # noqa: BLE001 — derselbe Grund wie oben
             log.warning("OTA-Git-Abgleich fehlgeschlagen: %s", exc)
 
+        # Geteilte Ordner messen, alle zehn Minuten (routers/freigaben.py).
+        if runde % 10 == 1:
+            try:
+                await asyncio.to_thread(freigaben_router.messen)
+            except Exception as exc:  # noqa: BLE001 — derselbe Grund wie oben
+                log.warning("Geteilte Ordner nicht gemessen: %s", getattr(exc, "detail", exc))
+
         try:
             await asyncio.to_thread(_software_takt)
         except Exception as exc:  # noqa: BLE001 — derselbe Grund wie oben
@@ -624,6 +631,7 @@ app.include_router(syslog_router.router)
 app.include_router(opencode_router.router)
 app.include_router(erweiterungen_router.router)
 app.include_router(news_router.router)
+app.include_router(freigaben_router.router)
 app.include_router(dsgvo_router.router)
 app.include_router(ki_nutzung_router.eigen)
 

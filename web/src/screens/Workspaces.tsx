@@ -66,6 +66,7 @@ function toPayload(d: Draft) {
     skeleton_enforce: d.skeleton_enforce,
     user_shelf: d.user_shelf,
     group_shelf: d.group_shelf,
+    share_shelf: d.share_shelf ?? true,
     git_vorkonfig: d.git_vorkonfig ?? true,
     is_enabled: d.is_enabled,
     group_ids: d.group_ids,
@@ -498,6 +499,16 @@ function Editor({ tpl, host, groups, images, netzprofile, onSaved, onClose, onTo
               name={tr('Gruppenlaufwerke einhängen')}
               note={tr('Der übliche Weg, im Team an denselben Dateien zu arbeiten')}
               onChange={(v) => set('group_shelf', v)} />
+          </Field>
+
+          <Field label={tr('Geteilte Ordner')}
+            hint={(draft.share_shelf ?? true)
+              ? tr('Eigene und mit dem Nutzer geteilte Ordner unter /mnt/shares und als „shares" im Home. Änderungen wirken sofort, auch im laufenden Arbeitsplatz.')
+              : tr('Ohne sie sieht dieser Arbeitsplatz keine geteilten Ordner, weder eigene noch fremde.')}>
+            <Toggle on={draft.share_shelf ?? true}
+              name={tr('Geteilte Ordner einhängen')}
+              note={tr('Ordner, die Nutzer selbst mit anderen teilen')}
+              onChange={(v) => set('share_shelf', v)} />
           </Field>
 
           <Field label={tr('OTA-Git')}

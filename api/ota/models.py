@@ -242,6 +242,12 @@ class Template(Base):
     group_shelf: Mapped[bool] = mapped_column(Boolean, default=True,
                                               server_default="true")
 
+    # Haengt die geteilten Ordner ein (routers/freigaben.py) — eigene und mit
+    # dem Nutzer geteilte, unter /mnt/shares und als ~/shares. Vorgabe an,
+    # aus demselben Grund wie die Gruppenlaufwerke.
+    share_shelf: Mapped[bool] = mapped_column(Boolean, default=True,
+                                              server_default="true")
+
     # OTA-Git im Arbeitsplatz vorkonfigurieren (git.py, Handbuch Kapitel 27):
     # Anmeldung ohne Passwort, Zertifikat und Name — nur für die Adresse von
     # OTA-Git, andere Git-Server bleiben unberührt. Wirkt nur, wenn Git
@@ -1229,3 +1235,49 @@ class KiStunde(Base):
     aus: Mapped[int] = mapped_column(BigInteger, default=0)
     dauer_ms: Mapped[int] = mapped_column(BigInteger, default=0)
     bytes: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
+# --------------------------------------------------------------------------
+# Geteilte Ordner (routers/freigaben.py, Handbuch Kapitel 31)
+# --------------------------------------------------------------------------
+
+class GeteilterOrdner(Base):
+    """Ein Ordner, den ein Mensch angelegt hat und mit anderen teilt. Die
+    Dateien liegen beim Agent unter `sharefiles/<besitzer>/<id>`; hier steht,
+    wem er gehört und wer ihn sehen darf. Fällt mit dem Konto des Besitzers
+    weg (die Dateien wandern dann mit seinem Zuhause in den Papierkorb)."""
+
+    __tablename__ = "geteilte_ordner"
+    __table_args__ = (UniqueConstraint("besitzer_id", "name", name="geteilte_ordner_name"),)
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    besitzer_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(64))
+    angelegt_am: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Gemessen vom regelmäßigen Lauf der API (`freigaben.messen`). Über der
+    # Grenze passiert nichts außer Hinweisen: Aufräumen muss möglich bleiben.
+    groesse: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
+    gemessen_am: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    besitzer: Mapped[User] = relationship(lazy="selectin")
+    empfaenger: Mapped[list["OrdnerEmpfaenger"]] = relationship(
+        back_populates="ordner", cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class OrdnerEmpfaenger(Base):
+    """Mit wem ein Ordner geteilt ist, und ob er hineinschreiben darf."""
+
+    __tablename__ = "ordner_empfaenger"
+    ordner_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("geteilte_ordner.id", ondelete="CASCADE"), primary_key=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    schreiben: Mapped[bool] = mapped_column(Boolean, default=False, server_default=sa_false())
+    seit: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    ordner: Mapped[GeteilterOrdner] = relationship(back_populates="empfaenger")
+    user: Mapped[User] = relationship(lazy="selectin")

@@ -134,6 +134,22 @@ export function Settings({ onToast }: { onToast: (m: string, tone?: 'ok' | 'bad'
         <p className="note-info" style={{ marginTop: 6 }}>
           {t('Beides wirkt beim Start einer Session, nicht beim Schreiben einer Datei. Es ist kein Dateisystem-Kontingent — wer schon drin ist, kann weiter schreiben.')}
         </p>
+
+        <Field
+          label={t('Größe je geteiltem Ordner')}
+          hint={t('Wird alle zehn Minuten gemessen. Liegt ein Ordner darüber, sehen der Besitzer und die Verwaltung einen Hinweis. Gesperrt wird nichts: Aufräumen muss möglich bleiben.')}>
+          <div className="chips" role="radiogroup" aria-label={t('Größe je geteiltem Ordner')}>
+            {(data.freigabe_stufen ?? [1, 5, 10, 0]).map((gb) => (
+              <button key={gb} type="button" role="radio" aria-checked={data.freigabe_gb === gb}
+                className={`chip${data.freigabe_gb === gb ? ' is-on' : ''}`}
+                onClick={() => void save({ freigabe_gb: gb },
+                  gb === 0 ? t('Geteilte Ordner ohne Grenze')
+                    : t('Geteilte Ordner: Hinweis ab {n} GB', { n: gb }))}>
+                {gb === 0 ? t('ohne Grenze') : `${gb} GB`}
+              </button>
+            ))}
+          </div>
+        </Field>
       </div>
 
       <div className="section__head" style={{ marginTop: 26 }} id="konto-loeschen">

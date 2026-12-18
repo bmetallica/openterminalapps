@@ -322,13 +322,16 @@ ihn vollständig erklärt.
   Einstellungen. Es überdauert jeden Container: Wenn bei OTA etwas „gelöscht" wird, ist es der
   Container, nicht das Zuhause. Die einzige Ausnahme sind Vorlagen, die ausdrücklich *flüchtig*
   eingestellt sind ([Kapitel 31](docs/wiki/31-dateien.md))
-- **Drei Ablagen**:
+- **Vier Ablagen**:
   - die gemeinsame für Dateien, die in jeden Arbeitsplatz sollen (im Container nur lesbar);
   - eine **eigene je Mensch** unter `/mnt/austausch`, beschreibbar, der Weg hinein und wieder
     heraus;
-  - ein **Laufwerk je Gruppe** unter `/mnt/gruppen/<name>` mit denselben Dateien für ein Team.
+  - ein **Laufwerk je Gruppe** unter `/mnt/gruppen/<name>` mit denselben Dateien für ein Team;
+  - **geteilte Ordner**, die Nutzer selbst anlegen und einzelnen Kollegen freigeben, je Person nur
+    lesbar oder beschreibbar. Sie liegen unter `~/shares`, und jede Änderung wirkt **sofort**, auch
+    im laufenden Arbeitsplatz ([Kapitel 31](docs/wiki/31-dateien.md)).
 
-  Alle drei stehen auch in der Kontrollleiste einer laufenden Sitzung, mit Ziehen und Ablegen. Über
+  Die ersten drei stehen auch in der Kontrollleiste einer laufenden Sitzung, mit Ziehen und Ablegen. Über
   ein Gruppenlaufwerk entscheidet allein die Mitgliedschaft; auch ein Administrator kommt nur an die
   Gruppen, in denen er selbst ist ([Kapitel 17](docs/wiki/17-ablage-und-startskript.md))
 - **Die eigene Auslastung sehen**: `free`, `htop` und `uptime` zeigen über LXCFS den Speicher, die

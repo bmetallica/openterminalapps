@@ -82,19 +82,19 @@ Everything lands in the home as `1000:1000` — copying happens as root, and wit
 user would no longer own their own home.
 
 
-## The three shelves ✅
+## The shelves ✅
 
 They answer different questions. Whoever mixes them up puts confidential material in the wrong place
 — that is why they are separate in the interface too.
 
-| | Shared shelf | Own shelf | Group drive |
-|---|---|---|---|
-| Belongs to | administration | one user each | one group each |
-| Who sees it in the browser | whoever manages images or workspaces | only the owner | every member |
-| In the container | `/mnt/ota`, **read-only** | `/mnt/austausch`, **writable** | `/mnt/gruppen/<name>`, **writable** |
-| In the home | `~/Gemeinsam` | `~/Austausch` | `~/Gruppen` |
-| What for | certificates, packages, templates for everyone | files in and back out | the same files for a team |
-| Can be turned off | no | yes, per workspace | yes, per workspace |
+| | Shared shelf | Own shelf | Group drive | Shared folder |
+|---|---|---|---|---|
+| Belongs to | administration | one user each | one group each | one user each |
+| Who sees it in the browser | whoever manages images or workspaces | only the owner | every member | the owner and those they share with |
+| In the container | `/mnt/ota`, **read-only** | `/mnt/austausch`, **writable** | `/mnt/gruppen/<name>`, **writable** | `/mnt/shares/<owner>/<name>`, read-only or writable per person |
+| In the home | `~/Gemeinsam` | `~/Austausch` | `~/Gruppen` | `~/shares` |
+| What for | certificates, packages, templates for everyone | files in and back out | the same files for a team | files for selected colleagues |
+| Can be turned off | no | yes, per workspace | yes, per workspace | yes, per workspace |
 
 ## The shared shelf ✅
 
@@ -222,6 +222,51 @@ It is backed up with `make backup` together with the other content ([chapter 14]
 
 In the workspace editor under **Resources → Group drives**. The default is **on**. Off makes sense
 for workspaces that should deliberately be isolated.
+
+## Shared folders ✅
+
+Users create them themselves, under **Shared folders** in the sidebar, and share them with
+individual accounts, per account **read only** or **read and write** ([chapter 31](31-dateien.md)).
+Groups cannot be chosen as recipients; group drives exist for that.
+
+```
+/mnt/shares/<owner>/<name>      the mount point
+~/shares                        a link to /mnt/shares
+```
+
+**The administrators do not see the files.** As with group drives, the only thing that decides is
+whether the owner shares with someone; otherwise even an administrator gets "does not exist". The
+audit log records who created, shared, revoked, uploaded or deleted what.
+
+### At once, also in a running workspace
+
+Unlike group drives, every change here takes effect **at once**. Sharing, changing access,
+revoking and deleting mount or unmount the folder in the running (also in the paused) container,
+without restarting it. The agent does this with a short-lived helper container that sets or
+releases a mount inside the workspace; Docker itself cannot hand a folder to a running container
+later. A stopped workspace gets the current state when it resumes. Programs that have a file open
+in a revoked folder lose access to it.
+
+### Size
+
+Under **Settings → Space → Size per shared folder**: 1, 5 or 10 GB or no limit, default 5 GB. The
+API measures every ten minutes. If a folder is above it, the owner sees a notice, and whoever may
+change settings sees a list with owner, folder and size on the dashboard, monitoring and settings.
+**Nothing is locked:** a folder that became read-only could not be tidied up either.
+
+### On disk
+
+```
+/srv/ota/sharefiles/<owner-id>/<folder-id>/
+```
+
+Named by IDs, so renaming a folder or an account moves nothing. With the setgid bit like group
+drives. Backed up by `make backup` ([chapter 14](14-sicherung.md)). When an account is deleted, its
+folders move to the trash together with the home and follow the same deadline.
+
+### Turning it off per workspace
+
+In the workspace editor under **Resources → Shared folders**. Default is **on**.
 
 ## The start script ✅
 

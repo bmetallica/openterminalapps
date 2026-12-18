@@ -83,19 +83,19 @@ Alles landet als `1000:1000` im Home — kopiert wird als root, und ohne diesen 
 Nutzer sein eigenes Zuhause nicht mehr.
 
 
-## Die drei Ablagen ✅
+## Die Ablagen ✅
 
 Sie beantworten verschiedene Fragen. Wer sie verwechselt, legt Vertrauliches an den falschen Ort —
 deshalb sind sie auch in der Oberfläche getrennt.
 
-| | Gemeinsame Ablage | Eigene Ablage | Gruppenlaufwerk |
-|---|---|---|---|
-| Gehört | der Verwaltung | je einem Nutzer | je einer Gruppe |
-| Sieht sie im Browser | wer Images oder Workspaces verwaltet | nur der Eigentümer | jedes Mitglied |
-| Im Container | `/mnt/ota`, **nur lesbar** | `/mnt/austausch`, **beschreibbar** | `/mnt/gruppen/<name>`, **beschreibbar** |
-| Im Home | `~/Gemeinsam` | `~/Austausch` | `~/Gruppen` |
-| Wozu | Zertifikate, Pakete, Vorlagen für alle | Dateien hinein und wieder heraus | dieselben Dateien für ein Team |
-| Abschaltbar | nein | ja, je Workspace | ja, je Workspace |
+| | Gemeinsame Ablage | Eigene Ablage | Gruppenlaufwerk | Geteilter Ordner |
+|---|---|---|---|---|
+| Gehört | der Verwaltung | je einem Nutzer | je einer Gruppe | je einem Nutzer |
+| Sieht sie im Browser | wer Images oder Workspaces verwaltet | nur der Eigentümer | jedes Mitglied | der Besitzer und die, mit denen er teilt |
+| Im Container | `/mnt/ota`, **nur lesbar** | `/mnt/austausch`, **beschreibbar** | `/mnt/gruppen/<name>`, **beschreibbar** | `/mnt/shares/<besitzer>/<name>`, je Person lesbar oder beschreibbar |
+| Im Home | `~/Gemeinsam` | `~/Austausch` | `~/Gruppen` | `~/shares` |
+| Wozu | Zertifikate, Pakete, Vorlagen für alle | Dateien hinein und wieder heraus | dieselben Dateien für ein Team | Dateien für ausgewählte Kollegen |
+| Abschaltbar | nein | ja, je Workspace | ja, je Workspace | ja, je Workspace |
 
 ## Die gemeinsame Ablage ✅
 
@@ -227,6 +227,52 @@ Gesichert wird es mit `make backup` zusammen mit den übrigen Inhalten ([Kapitel
 
 Im Workspace-Editor unter **Ressourcen → Gruppenlaufwerke**. Vorgabe ist **an**. Aus ergibt Sinn
 für Arbeitsplätze, die bewusst abgeschottet sein sollen.
+
+## Geteilte Ordner ✅
+
+Die Nutzer legen sie selbst an, unter **Geteilte Ordner** in der Seitenleiste, und teilen sie mit
+einzelnen Konten, je Konto **nur lesen** oder **lesen und schreiben** ([Kapitel 31](31-dateien.md)).
+Gruppen lassen sich nicht als Empfänger wählen; dafür gibt es die Gruppenlaufwerke.
+
+```
+/mnt/shares/<besitzer>/<name>   der Einhängepunkt
+~/shares                        ein Verweis auf /mnt/shares
+```
+
+**Die Verwaltung sieht die Dateien nicht.** Wie bei den Gruppenlaufwerken entscheidet allein, ob der
+Besitzer mit jemandem teilt; auch ein Administrator bekommt sonst „gibt es nicht“. Im Protokoll
+steht, wer was angelegt, geteilt, entzogen, hochgeladen oder gelöscht hat.
+
+### Sofort, auch im laufenden Arbeitsplatz
+
+Anders als bei den Gruppenlaufwerken wirkt hier jede Änderung **sofort**. Teilen, Recht ändern,
+Entziehen und Löschen hängen den Ordner im laufenden (auch im pausierten) Container ein oder aus,
+ohne ihn neu zu starten. Das erledigt der Agent mit einem kurzlebigen Hilfscontainer, der im
+Arbeitsplatz einen Mount setzt oder löst; Docker selbst kann einem laufenden Container keinen
+Ordner nachreichen. Ein angehaltener Arbeitsplatz bekommt den aktuellen Stand beim Fortsetzen.
+Programme, die gerade eine Datei im entzogenen Ordner offen haben, verlieren den Zugriff darauf.
+
+### Größe
+
+Unter **Einstellungen → Platz → Größe je geteiltem Ordner**: 1, 5 oder 10 GB oder ohne Grenze,
+Vorgabe 5 GB. Die API misst alle zehn Minuten. Liegt ein Ordner darüber, sieht der Besitzer einen
+Hinweis, und wer Einstellungen ändern darf, sieht auf Dashboard, Überwachung und Einstellungen eine
+Liste mit Besitzer, Ordner und Größe. **Gesperrt wird nichts:** Ein Ordner, der nur noch lesbar
+wäre, ließe sich auch nicht mehr aufräumen.
+
+### Auf der Platte
+
+```
+/srv/ota/sharefiles/<besitzer-kennung>/<ordner-kennung>/
+```
+
+Benannt nach Kennungen, damit Umbenennen von Ordner oder Konto nichts verschiebt. Mit setgid-Bit wie
+die Gruppenlaufwerke. Gesichert wird mit `make backup` ([Kapitel 14](14-sicherung.md)). Wird ein
+Konto gelöscht, wandern seine Ordner mit dem Zuhause in den Papierkorb und folgen derselben Frist.
+
+### Abschalten je Workspace
+
+Im Workspace-Editor unter **Ressourcen → Geteilte Ordner**. Vorgabe ist **an**.
 
 ## Das Startskript ✅
 

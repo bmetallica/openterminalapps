@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session as DbSession, object_session
 
 from .. import (agent_client, audit, erweiterungen, git, ide_ai, opencode, paketquellen, ressourcen,
                settings_store)
+from . import freigaben as geteilte_ordner
 from .firewall import schieben as firewall_schieben
 from ..config import settings
 from ..db import get_db
@@ -789,6 +790,10 @@ def _starten(body: SessionStartIn, request: Request, user: User,
             # Entzug sofort.
             "group_shelves": ([{"id": str(g.id), "name": g.name}
                                for g in user.groups] if tpl.group_shelf else []),
+            # Geteilte Ordner, eigene und mit ihm geteilte (routers/freigaben.py).
+            # Anders als die Gruppenlaufwerke hängt der Agent sie selbst ein,
+            # damit sie sich im laufenden Container ändern lassen.
+            "freigaben": geteilte_ordner.fuer_start(db, user, tpl),
             # Einmal-Skripte, die dieser Nutzer noch nicht hatte. Welche das
             # sind, weiss nur die API — der Agent fuehrt aus und berichtet.
             "once_scripts": _offene_einmal_skripte(db, tpl, user),
@@ -970,7 +975,8 @@ def _fortsetzen(db: DbSession, sess: SessionModel, request: Request | None,
             ide_ai.fuer_sitzung(db, sess.user),
             opencode.fuer_sitzung(db, sess, sess.user, sess.template),
             # Wie beim Start: was dieser Mensch noch nicht hatte.
-            _offene_einmal_skripte(db, sess.template, sess.user))
+            _offene_einmal_skripte(db, sess.template, sess.user),
+            geteilte_ordner.fuer_start(db, sess.user, sess.template))
     except HTTPException as exc:
         if exc.status_code == status.HTTP_404_NOT_FOUND:
             # Der Container ist weg (von Hand geloescht, Docker zurueckgesetzt).

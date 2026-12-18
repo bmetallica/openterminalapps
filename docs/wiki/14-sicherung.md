@@ -9,7 +9,7 @@
 | **Profile** | Das Home jedes Nutzers ohne Caches: Projekte, Einstellungen, SSH-Schlüssel, Git-Konfiguration | **an** |
 | **Container** | Nur was ausserhalb des Home verändert wurde, ermittelt über `docker diff` | aus |
 | **Datenbank** | Nutzer, Gruppen, Workspaces, Zuweisungen, Audit-Log | **an** |
-| **Inhalte** | Skeleton-Profile, gemeinsame Ablage, die eigenen Ablagen der Nutzer, die Gruppenlaufwerke | **an** (nur `make backup`) |
+| **Inhalte** | Skeleton-Profile, gemeinsame Ablage, die eigenen Ablagen der Nutzer, die Gruppenlaufwerke, die geteilten Ordner | **an** (nur `make backup`) |
 | **Git** | Die Datenbank von [OTA-Git](27-git.md) und alle Repositories, unter `/srv/ota/backups/git/` | **an**, sobald OTA-Git einmal eingerichtet war; läuft mit der Datenbank |
 
 **Das Netz ist dabei, ohne eigene Zeile.** Netzprofile, globale Freigaben und Portfreigaben stehen
