@@ -8,6 +8,6 @@
 # Plugin-Schnittstelle, und die ändert sich zwischen Fassungen.
 
 # opencode (MIT), das Release für Linux x64 (glibc), von GitHub.
-OPENCODE_FASSUNG=2.2.5
-OPENCODE_URL=https://github.com/anomalyco/opencode/releases/download/v2.2.5/opencode-linux-x64.tar.gz
-OPENCODE_SHA256=09f44302c10fd036912f59c81fd1aef5df45dd06f649197f9dfc9bbe2a79614e
+OPENCODE_FASSUNG=2.6.7
+OPENCODE_URL=https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz
+OPENCODE_SHA256=528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217
