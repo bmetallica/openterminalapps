@@ -1047,6 +1047,20 @@ containerd data still exists (old disk, VM backup), it can be restored, see belo
      rebuilds exactly the chosen one; before, always the most recently used. If the other one runs,
      stop it first.
 
+## First installation: "Anmeldung am Keycloak fehlgeschlagen" right after "bereit"
+
+**Symptom.** On the first run `make up` reports "Warte auf Keycloak … — bereit" (ready) and right
+after that "✗ Anmeldung am Keycloak fehlgeschlagen" (login failed) and "Keycloak wurde NICHT
+eingerichtet". `make admin` then says "Keycloak nicht erreichbar", and `/healthz` shows
+`"keycloak":"nicht erreichbar"`.
+
+**Cause.** On its very first start Keycloak reports "healthy" before it has finished starting up.
+It still answers with 503 and creates the initial account `setup` only a few seconds later. Until
+2026-12-22 `scripts/keycloak-init.sh` tried to log in only once.
+
+**Fix.** Since 2026-12-22 the script keeps retrying for up to two minutes. On older versions: run
+`sudo make identity` and then repeat `sudo make admin NAME=…`.
+
 ## Useful commands
 
 ```bash

@@ -58,11 +58,24 @@ kc_body() { docker exec -i ota-agent cat /tmp/kc.out; }
 jq_py() { python3 -c "import sys,json;d=json.load(sys.stdin);print($1)" 2>/dev/null; }
 
 # ------------------------------------------------------------ anmelden
-TOKEN=$(docker exec -i ota-agent curl -s \
-  -d "client_id=admin-cli" -d "username=$ADMIN" \
-  --data-urlencode "password=$ADMIN_PW" -d "grant_type=password" \
-  "$BASE/realms/master/protocol/openid-connect/token" \
-  | jq_py "d.get('access_token','')")
+# Beim allerersten Start meldet Keycloak sich schon "healthy", während er noch
+# hochfährt: Er antwortet dann mit 503 und legt das Erstkonto erst Sekunden
+# später an. Deshalb bis zu zwei Minuten lang erneut versuchen.
+anmelden() {
+  docker exec -i ota-agent curl -s \
+    -d "client_id=admin-cli" -d "username=$ADMIN" \
+    --data-urlencode "password=$ADMIN_PW" -d "grant_type=password" \
+    "$BASE/realms/master/protocol/openid-connect/token" \
+    | jq_py "d.get('access_token','')"
+}
+TOKEN=""
+for versuch in $(seq 1 40); do
+  TOKEN=$(anmelden)
+  [ -n "$TOKEN" ] && break
+  [ "$versuch" = 1 ] && printf '  Keycloak fährt noch hoch, warte '
+  printf '.'; sleep 3
+done
+[ "${versuch:-1}" -gt 1 ] && echo
 
 if [ -z "$TOKEN" ]; then
   bad "Anmeldung am Keycloak fehlgeschlagen. Läuft er? docker logs ota-keycloak"

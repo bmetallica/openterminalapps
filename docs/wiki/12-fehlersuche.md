@@ -1072,6 +1072,19 @@ lässt sie sich zurückspielen, siehe unten.
      Hat jemand zwei Root-Arbeitsplätze derselben Vorlage, baut die Verwaltung seit 2026-12-11 genau
      den gewählten auf; vorher immer den zuletzt benutzten. Läuft der andere, erst ihn anhalten.
 
+## Erste Installation: „Anmeldung am Keycloak fehlgeschlagen" direkt nach „bereit"
+
+**Symptom.** `make up` meldet beim ersten Lauf „Warte auf Keycloak … — bereit" und gleich danach
+„✗ Anmeldung am Keycloak fehlgeschlagen" und „Keycloak wurde NICHT eingerichtet". `make admin`
+schreibt dann „Keycloak nicht erreichbar", und `/healthz` zeigt `"keycloak":"nicht erreichbar"`.
+
+**Ursache.** Beim allerersten Start meldet Keycloak sich als „healthy", bevor er fertig hochgefahren
+ist. Er antwortet dann noch mit 503 und legt das Erstkonto `setup` erst einige Sekunden später an.
+Bis 2026-12-22 versuchte `scripts/keycloak-init.sh` die Anmeldung nur einmal.
+
+**Reparatur.** Seit 2026-12-22 versucht das Skript es bis zu zwei Minuten lang erneut. Auf älteren
+Ständen: `sudo make identity` und danach `sudo make admin NAME=…` wiederholen.
+
 ## Nützliche Befehle
 
 ```bash

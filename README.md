@@ -123,7 +123,8 @@ sudo make identity               # Realm, Clients, Rollen; idempotent
 ```
 
 `make up` tut das von selbst und wartet dafür, bis Keycloak antwortet (beim ersten Start rund eine
-halbe Minute).
+halbe Minute). Meldet sich Keycloak schon „healthy“, fährt aber noch hoch, versucht das Einrichten
+es bis zu zwei Minuten lang erneut („Keycloak fährt noch hoch, warte …“).
 
 Wenn etwas klemmt: `make logs` und [Handbuch, Kapitel 12](docs/wiki/12-fehlersuche.md) — dort stehen
 echte Fehler aus dem Betrieb mit Symptom, Ursache und Reparatur.

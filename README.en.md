@@ -122,7 +122,8 @@ sudo make identity               # realm, clients, roles; idempotent
 ```
 
 `make up` does that by itself and waits until Keycloak answers (about half a minute on the first
-start).
+start). If Keycloak already reports "healthy" while still starting up, the setup keeps retrying for
+up to two minutes ("Keycloak fährt noch hoch, warte …").
 
 If something is stuck: `make logs` and [manual, chapter 12](docs/wiki/en/12-fehlersuche.md) — it
 lists real failures from operation with symptom, cause and fix.
